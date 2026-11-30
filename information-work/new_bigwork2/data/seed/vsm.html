@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>向量空间模型与余弦相似度 - 信息检索技术笔记</title>
+<meta name="description" content="把文档与查询都表示为向量，用夹角衡量相关性。">
+<meta name="keywords" content="向量空间模型,余弦相似度,权重,检索模型">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">信息检索技术笔记</div>
+  <nav class="main-nav">
+    <a href="index.html">首页</a>
+    <a href="inverted-index.html">索引原理</a>
+    <a href="chinese-segmentation.html">中文处理</a>
+    <a href="web-crawler.html">抓取工具</a>
+    <a href="evaluation.html">效果评价</a>
+    <a href="about.html">关于本站</a>
+  </nav>
+  <div class="search-mini"><input type="text" placeholder="站内搜索"><button>搜索</button></div>
+</header>
+
+<div class="layout">
+  <main class="article">
+    <div class="breadcrumb"><a href="index.html">首页</a> › <a href="index.html">技术笔记</a> › 向量空间模型与余弦相似度</div>
+    <h1>向量空间模型与余弦相似度</h1>
+    <div class="meta">作者：站长 · 发布于 2026-10-12 · 阅读 1807 · 分类：信息检索</div>
+    <p>向量空间模型（VSM）把每篇文档表示成一个高维向量，每一维对应词典中的一个词项，分量的取值是该词项的权重（通常用 TF-IDF）。查询同样被表示成向量，两者的相关性用夹角余弦衡量。</p>
+<p>余弦相似度的好处是对文档长度不敏感：长文档与短文档只要用词分布相近，夹角就小。计算时只需考虑查询中出现的词项对应的维度，因此实际计算是稀疏向量上的点积，效率可以接受。</p>
+<p>VSM 的局限在于它假设词项相互独立，无法表达「同义词」与「一词多义」，也无法捕捉词序信息。此外高维稀疏向量在语料规模变大后，存储与计算成本都会上升。</p>
+<p>尽管如此，VSM 仍然是理解现代语义检索的基石：词向量（Word2Vec）、文档向量（BERT）本质上都是把文档映射到低维稠密空间，再用内积或余弦衡量相似度，思路一脉相承。</p>
+<blockquote>小结：向量空间模型与余弦相似度 是理解搜索引擎内部机制的重要一环，建议结合索引结构与检索流程一起理解。</blockquote>
+    <div class="prev-next"><a href="index.html">← 返回目录</a></div>
+    
+<section class="comments">
+  <h3>读者评论（3）</h3>
+  <div class="comment"><span class="who">路人甲：</span>写得很清楚，收藏了，期待下一篇。</div>
+  <div class="comment"><span class="who">匿名用户：</span>请问倒排表压缩那段有没有代码示例？</div>
+  <div class="comment"><span class="who">学生：</span>刚好在做实验报告，太及时了。</div>
+  <div class="comment-form"><textarea placeholder="说点什么…"></textarea><button>发表评论</button></div>
+</section>
+
+  </main>
+  
+<aside class="sidebar">
+  <div class="widget">
+    <h3>热门文章</h3>
+    <ul>
+      <li><a href="inverted-index.html">倒排索引的核心思想</a></li>
+      <li><a href="bm25.html">BM25 参数怎么调</a></li>
+      <li><a href="web-crawler.html">爬虫的礼貌性</a></li>
+      <li><a href="snapshot.html">网页快照有什么用</a></li>
+    </ul>
+  </div>
+  <div class="widget ad">
+    <div class="ad-title">广告位</div>
+    <p>零基础转行数据分析，30 天项目实战训练营，扫码咨询。</p>
+  </div>
+  <div class="widget">
+    <h3>标签云</h3>
+    <p class="tags">Lucene 分词 索引 排序 爬虫 评价 压缩 快照</p>
+  </div>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+  <div class="footer-links">
+    <a href="about.html">关于我们</a> | <a href="about.html">联系方式</a> |
+    <a href="about.html">版权声明</a> | <a href="about.html">友情链接</a>
+  </div>
+  <p class="copyright">© 2026 信息检索技术笔记 · 本站内容仅用于课程实验演示 · 京ICP备00000000号</p>
+</footer>
+
+</body>
+</html>

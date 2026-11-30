@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>BM25：工业界最常用的排序函数 - 信息检索技术笔记</title>
+<meta name="description" content="BM25 如何在 TF-IDF 基础上引入词频饱和与文档长度归一化。">
+<meta name="keywords" content="BM25,排序,相似度,参数调优">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">信息检索技术笔记</div>
+  <nav class="main-nav">
+    <a href="index.html">首页</a>
+    <a href="inverted-index.html">索引原理</a>
+    <a href="chinese-segmentation.html">中文处理</a>
+    <a href="web-crawler.html">抓取工具</a>
+    <a href="evaluation.html">效果评价</a>
+    <a href="about.html">关于本站</a>
+  </nav>
+  <div class="search-mini"><input type="text" placeholder="站内搜索"><button>搜索</button></div>
+</header>
+
+<div class="layout">
+  <main class="article">
+    <div class="breadcrumb"><a href="index.html">首页</a> › <a href="index.html">技术笔记</a> › BM25</div>
+    <h1>BM25：工业界最常用的排序函数</h1>
+    <div class="meta">作者：站长 · 发布于 2026-10-05 · 阅读 848 · 分类：信息检索</div>
+    <p>BM25（Best Matching 25）是概率检索模型下的一种排序函数，长期作为 Lucene 的默认相似度算法。它在 TF-IDF 的基础上引入了词频饱和与文档长度归一化两个机制，使打分更符合人的相关性判断。</p>
+<p>BM25 的核心参数有两个：k1 控制词频饱和的速度，取值通常在 1.2 到 2.0 之间；b 控制文档长度归一化的强度，b=0 表示完全不考虑长度，b=1 表示完全按长度归一化，常用 0.75。参数需要针对语料特点调优，长文档为主的语料通常需要更大的 b。</p>
+<p>与 TF-IDF 相比，BM25 的打分具有明确上界，词频再高也不会无限放大得分，从而避免关键词堆砌带来的作弊空间。这也是它比朴素 TF-IDF 更稳健的原因。</p>
+<p>在 Lucene 中可以通过 BM25Similarity(k1, b) 自定义参数，并通过实验对比不同参数下的排序结果。对于中文语料，由于分词粒度较细，k1 取小一些往往效果更好。</p>
+<blockquote>小结：BM25 是理解搜索引擎内部机制的重要一环，建议结合索引结构与检索流程一起理解。</blockquote>
+    <div class="prev-next"><a href="index.html">← 返回目录</a></div>
+    
+<section class="comments">
+  <h3>读者评论（3）</h3>
+  <div class="comment"><span class="who">路人甲：</span>写得很清楚，收藏了，期待下一篇。</div>
+  <div class="comment"><span class="who">匿名用户：</span>请问倒排表压缩那段有没有代码示例？</div>
+  <div class="comment"><span class="who">学生：</span>刚好在做实验报告，太及时了。</div>
+  <div class="comment-form"><textarea placeholder="说点什么…"></textarea><button>发表评论</button></div>
+</section>
+
+  </main>
+  
+<aside class="sidebar">
+  <div class="widget">
+    <h3>热门文章</h3>
+    <ul>
+      <li><a href="inverted-index.html">倒排索引的核心思想</a></li>
+      <li><a href="bm25.html">BM25 参数怎么调</a></li>
+      <li><a href="web-crawler.html">爬虫的礼貌性</a></li>
+      <li><a href="snapshot.html">网页快照有什么用</a></li>
+    </ul>
+  </div>
+  <div class="widget ad">
+    <div class="ad-title">广告位</div>
+    <p>零基础转行数据分析，30 天项目实战训练营，扫码咨询。</p>
+  </div>
+  <div class="widget">
+    <h3>标签云</h3>
+    <p class="tags">Lucene 分词 索引 排序 爬虫 评价 压缩 快照</p>
+  </div>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+  <div class="footer-links">
+    <a href="about.html">关于我们</a> | <a href="about.html">联系方式</a> |
+    <a href="about.html">版权声明</a> | <a href="about.html">友情链接</a>
+  </div>
+  <p class="copyright">© 2026 信息检索技术笔记 · 本站内容仅用于课程实验演示 · 京ICP备00000000号</p>
+</footer>
+
+</body>
+</html>

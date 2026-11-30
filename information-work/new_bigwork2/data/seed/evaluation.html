@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>搜索引擎效果评价：准确率、召回率与 NDCG - 信息检索技术笔记</title>
+<meta name="description" content="如何用可量化的指标判断一个检索系统好不好。">
+<meta name="keywords" content="评价指标,准确率,召回率,NDCG,人工评定">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">信息检索技术笔记</div>
+  <nav class="main-nav">
+    <a href="index.html">首页</a>
+    <a href="inverted-index.html">索引原理</a>
+    <a href="chinese-segmentation.html">中文处理</a>
+    <a href="web-crawler.html">抓取工具</a>
+    <a href="evaluation.html">效果评价</a>
+    <a href="about.html">关于本站</a>
+  </nav>
+  <div class="search-mini"><input type="text" placeholder="站内搜索"><button>搜索</button></div>
+</header>
+
+<div class="layout">
+  <main class="article">
+    <div class="breadcrumb"><a href="index.html">首页</a> › <a href="index.html">技术笔记</a> › 搜索引擎效果评价</div>
+    <h1>搜索引擎效果评价：准确率、召回率与 NDCG</h1>
+    <div class="meta">作者：站长 · 发布于 2026-10-15 · 阅读 2218 · 分类：信息检索</div>
+    <p>评价检索系统需要标准答案：一组查询，以及每个查询对应的相关文档集合。基于此可以计算准确率（Precision，返回结果中相关文档的比例）与召回率（Recall，相关文档被返回的比例），二者往往此消彼长。</p>
+<p>F1 值把准确率与召回率调和平均，用于单一数值比较。对于强调排序质量的场景，还需要考虑相关文档出现在第几位，这时使用平均精度均值（MAP）或归一化折损累计增益（NDCG）。</p>
+<p>NDCG 的核心是折损：排在前面的相关结果权重高，排在后面的权重按对数衰减。它适合多级相关性标注（非常相关、相关、不相关），与真实用户对搜索结果的感受更接近。</p>
+<p>在课程实验中，更现实的做法是人工评定：对若干查询，逐条判断前十条结果的标题与摘要是否与查询意图相关，统计准确率并给出定性结论。这也是检验不同查询模式差异的最直接方式。</p>
+<blockquote>小结：搜索引擎效果评价 是理解搜索引擎内部机制的重要一环，建议结合索引结构与检索流程一起理解。</blockquote>
+    <div class="prev-next"><a href="index.html">← 返回目录</a></div>
+    
+<section class="comments">
+  <h3>读者评论（3）</h3>
+  <div class="comment"><span class="who">路人甲：</span>写得很清楚，收藏了，期待下一篇。</div>
+  <div class="comment"><span class="who">匿名用户：</span>请问倒排表压缩那段有没有代码示例？</div>
+  <div class="comment"><span class="who">学生：</span>刚好在做实验报告，太及时了。</div>
+  <div class="comment-form"><textarea placeholder="说点什么…"></textarea><button>发表评论</button></div>
+</section>
+
+  </main>
+  
+<aside class="sidebar">
+  <div class="widget">
+    <h3>热门文章</h3>
+    <ul>
+      <li><a href="inverted-index.html">倒排索引的核心思想</a></li>
+      <li><a href="bm25.html">BM25 参数怎么调</a></li>
+      <li><a href="web-crawler.html">爬虫的礼貌性</a></li>
+      <li><a href="snapshot.html">网页快照有什么用</a></li>
+    </ul>
+  </div>
+  <div class="widget ad">
+    <div class="ad-title">广告位</div>
+    <p>零基础转行数据分析，30 天项目实战训练营，扫码咨询。</p>
+  </div>
+  <div class="widget">
+    <h3>标签云</h3>
+    <p class="tags">Lucene 分词 索引 排序 爬虫 评价 压缩 快照</p>
+  </div>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+  <div class="footer-links">
+    <a href="about.html">关于我们</a> | <a href="about.html">联系方式</a> |
+    <a href="about.html">版权声明</a> | <a href="about.html">友情链接</a>
+  </div>
+  <p class="copyright">© 2026 信息检索技术笔记 · 本站内容仅用于课程实验演示 · 京ICP备00000000号</p>
+</footer>
+
+</body>
+</html>

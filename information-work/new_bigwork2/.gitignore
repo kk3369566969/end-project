@@ -1,0 +1,7 @@
+target/
+data/pages/
+data/index/
+data/meta.jsonl
+data/out/
+data/shots/
+*.log

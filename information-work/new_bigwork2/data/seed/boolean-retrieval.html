@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>布尔检索模型：精确但生硬 - 信息检索技术笔记</title>
+<meta name="description" content="AND、OR、NOT 的组合语义，以及布尔模型的优缺点。">
+<meta name="keywords" content="布尔检索,AND,OR,NOT,查询语法">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">信息检索技术笔记</div>
+  <nav class="main-nav">
+    <a href="index.html">首页</a>
+    <a href="inverted-index.html">索引原理</a>
+    <a href="chinese-segmentation.html">中文处理</a>
+    <a href="web-crawler.html">抓取工具</a>
+    <a href="evaluation.html">效果评价</a>
+    <a href="about.html">关于本站</a>
+  </nav>
+  <div class="search-mini"><input type="text" placeholder="站内搜索"><button>搜索</button></div>
+</header>
+
+<div class="layout">
+  <main class="article">
+    <div class="breadcrumb"><a href="index.html">首页</a> › <a href="index.html">技术笔记</a> › 布尔检索模型</div>
+    <h1>布尔检索模型：精确但生硬</h1>
+    <div class="meta">作者：站长 · 发布于 2026-10-11 · 阅读 1670 · 分类：信息检索</div>
+    <p>布尔检索模型把查询表达为词项的布尔组合：AND 表示同时包含，OR 表示包含任意一个，NOT 表示排除。文档要么完全满足查询条件被召回，要么完全不召回，不存在「部分相关」的中间状态。</p>
+<p>布尔模型的优点是语义精确、结果可解释，适合专利检索、法律文书检索等对查全查准要求严格的场景。它也便于实现：在倒排表上做归并求交、求并、求差即可，工程复杂度低。</p>
+<p>缺点是缺乏排序能力：满足条件的一百篇文档在模型看来同等相关。此外用户很难构造出恰到好处的布尔表达式，条件写宽了噪声大，写窄了可能一条结果都没有，这就是所谓的「布尔查询的脆弱性」。</p>
+<p>现代搜索引擎通常把布尔模型作为底层能力保留（支持 AND/OR/NOT 语法），但在默认路径上使用带打分的概率模型或向量模型，从而兼顾精确控制与相关性排序。</p>
+<blockquote>小结：布尔检索模型 是理解搜索引擎内部机制的重要一环，建议结合索引结构与检索流程一起理解。</blockquote>
+    <div class="prev-next"><a href="index.html">← 返回目录</a></div>
+    
+<section class="comments">
+  <h3>读者评论（3）</h3>
+  <div class="comment"><span class="who">路人甲：</span>写得很清楚，收藏了，期待下一篇。</div>
+  <div class="comment"><span class="who">匿名用户：</span>请问倒排表压缩那段有没有代码示例？</div>
+  <div class="comment"><span class="who">学生：</span>刚好在做实验报告，太及时了。</div>
+  <div class="comment-form"><textarea placeholder="说点什么…"></textarea><button>发表评论</button></div>
+</section>
+
+  </main>
+  
+<aside class="sidebar">
+  <div class="widget">
+    <h3>热门文章</h3>
+    <ul>
+      <li><a href="inverted-index.html">倒排索引的核心思想</a></li>
+      <li><a href="bm25.html">BM25 参数怎么调</a></li>
+      <li><a href="web-crawler.html">爬虫的礼貌性</a></li>
+      <li><a href="snapshot.html">网页快照有什么用</a></li>
+    </ul>
+  </div>
+  <div class="widget ad">
+    <div class="ad-title">广告位</div>
+    <p>零基础转行数据分析，30 天项目实战训练营，扫码咨询。</p>
+  </div>
+  <div class="widget">
+    <h3>标签云</h3>
+    <p class="tags">Lucene 分词 索引 排序 爬虫 评价 压缩 快照</p>
+  </div>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+  <div class="footer-links">
+    <a href="about.html">关于我们</a> | <a href="about.html">联系方式</a> |
+    <a href="about.html">版权声明</a> | <a href="about.html">友情链接</a>
+  </div>
+  <p class="copyright">© 2026 信息检索技术笔记 · 本站内容仅用于课程实验演示 · 京ICP备00000000号</p>
+</footer>
+
+</body>
+</html>

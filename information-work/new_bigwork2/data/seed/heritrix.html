@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Heritrix：互联网档案馆的开源抓取工具 - 信息检索技术笔记</title>
+<meta name="description" content="Heritrix 的体系结构与关键配置项，以及它在实验中的定位。">
+<meta name="keywords" content="Heritrix,抓取,配置,归档">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">信息检索技术笔记</div>
+  <nav class="main-nav">
+    <a href="index.html">首页</a>
+    <a href="inverted-index.html">索引原理</a>
+    <a href="chinese-segmentation.html">中文处理</a>
+    <a href="web-crawler.html">抓取工具</a>
+    <a href="evaluation.html">效果评价</a>
+    <a href="about.html">关于本站</a>
+  </nav>
+  <div class="search-mini"><input type="text" placeholder="站内搜索"><button>搜索</button></div>
+</header>
+
+<div class="layout">
+  <main class="article">
+    <div class="breadcrumb"><a href="index.html">首页</a> › <a href="index.html">技术笔记</a> › Heritrix</div>
+    <h1>Heritrix：互联网档案馆的开源抓取工具</h1>
+    <div class="meta">作者：站长 · 发布于 2026-10-07 · 阅读 1122 · 分类：信息检索</div>
+    <p>Heritrix 是 Internet Archive 主导开发的开源网页抓取工具，以「完整、可复现地归档网页」为目标。它用 Java 编写，采用模块化的处理器链（Processor Chain）设计，每个处理器负责 URL 规范化、DNS 解析、robots 判定、下载、抽取链接中的一个环节。</p>
+<p>Heritrix 的抓取作业由 Crawl Order 描述，核心配置包括种子列表（seeds）、抓取范围（scope）、最大字节数、抓取礼貌性参数与存储布局。抓取结果默认按 ARC/WARC 归档格式保存，便于长期保存与回放。</p>
+<p>在本实验中，Heritrix 用于理解抓取工具的基本原理与配置方式；为了让实验链路可以在单机上快速复现，项目内同时实现了一个轻量级爬虫，遵循同样的同站约束、深度限制与 robots 协议。</p>
+<p>Heritrix 的缺点是配置较重、启动成本高，适合大规模归档任务而非小规模实验。若只是抓取几百个页面用于建索引实验，轻量爬虫配合 Jsoup 解析往往更高效。</p>
+<blockquote>小结：Heritrix 是理解搜索引擎内部机制的重要一环，建议结合索引结构与检索流程一起理解。</blockquote>
+    <div class="prev-next"><a href="index.html">← 返回目录</a></div>
+    
+<section class="comments">
+  <h3>读者评论（3）</h3>
+  <div class="comment"><span class="who">路人甲：</span>写得很清楚，收藏了，期待下一篇。</div>
+  <div class="comment"><span class="who">匿名用户：</span>请问倒排表压缩那段有没有代码示例？</div>
+  <div class="comment"><span class="who">学生：</span>刚好在做实验报告，太及时了。</div>
+  <div class="comment-form"><textarea placeholder="说点什么…"></textarea><button>发表评论</button></div>
+</section>
+
+  </main>
+  
+<aside class="sidebar">
+  <div class="widget">
+    <h3>热门文章</h3>
+    <ul>
+      <li><a href="inverted-index.html">倒排索引的核心思想</a></li>
+      <li><a href="bm25.html">BM25 参数怎么调</a></li>
+      <li><a href="web-crawler.html">爬虫的礼貌性</a></li>
+      <li><a href="snapshot.html">网页快照有什么用</a></li>
+    </ul>
+  </div>
+  <div class="widget ad">
+    <div class="ad-title">广告位</div>
+    <p>零基础转行数据分析，30 天项目实战训练营，扫码咨询。</p>
+  </div>
+  <div class="widget">
+    <h3>标签云</h3>
+    <p class="tags">Lucene 分词 索引 排序 爬虫 评价 压缩 快照</p>
+  </div>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+  <div class="footer-links">
+    <a href="about.html">关于我们</a> | <a href="about.html">联系方式</a> |
+    <a href="about.html">版权声明</a> | <a href="about.html">友情链接</a>
+  </div>
+  <p class="copyright">© 2026 信息检索技术笔记 · 本站内容仅用于课程实验演示 · 京ICP备00000000号</p>
+</footer>
+
+</body>
+</html>

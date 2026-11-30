@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InfoSeek · 基于 Lucene 的搜索引擎</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<!-- 结果页顶栏 -->
+<div class="topbar hidden" id="topbar">
+  <div class="brand" id="brandTop">
+    <div class="mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="M16.5 16.5 L21 21"></path>
+      </svg>
+    </div>
+    <div class="name">Info<span>Seek</span></div>
+  </div>
+  <form class="searchbox" id="formTop" style="flex:1; max-width:640px; height:44px;">
+    <input type="text" id="qTop" autocomplete="off" spellcheck="false" placeholder="输入关键词检索网页">
+    <button class="submit" type="submit">搜索</button>
+  </form>
+</div>
+
+<!-- 首页 -->
+<section class="hero" id="hero">
+  <div class="hero-mark">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round">
+      <circle cx="10.5" cy="10.5" r="6.5"></circle>
+      <path d="M15.5 15.5 L21 21"></path>
+    </svg>
+  </div>
+  <h1>Info<span>Seek</span></h1>
+  <p class="tagline">基于 Lucene 的中文网页搜索引擎 · 抓取 · 预处理 · 倒排索引 · 相关性排序</p>
+
+  <form class="searchbox" id="formHero">
+    <input type="text" id="qHero" autocomplete="off" spellcheck="false" placeholder="请输入查询词，例如：倒排索引">
+    <button class="submit" type="submit">搜索</button>
+  </form>
+
+  <div class="modes" id="modesHero">
+    <span class="label">查询模式</span>
+  </div>
+
+  <div class="hero-meta" id="heroMeta">
+    <span>索引文档 <b id="metaDocs">—</b> 篇</span>
+    <span>索引体积 <b id="metaSize">—</b></span>
+    <span>分词 <b>SmartChinese</b></span>
+  </div>
+</section>
+
+<!-- 结果页 -->
+<section id="results" class="hidden">
+  <div class="results-wrap">
+    <div class="modebar">
+      <div class="modes" id="modesResult">
+        <span class="label">模式</span>
+      </div>
+      <label class="switch" title="默认 OR 语义；勾选后要求同时包含全部查询词">
+        <input type="checkbox" id="andSwitch"> 同时包含全部词
+      </label>
+    </div>
+
+    <div class="result-stats" id="resultStats"></div>
+    <div id="resultBody"></div>
+  </div>
+
+  <div class="footer">
+    <span>信息检索实验二 · 基于 Lucene 的搜索引擎搭建</span>
+    <span id="footerInfo"></span>
+  </div>
+</section>
+
+<!-- 统计抽屉 -->
+<button class="panel-toggle" id="panelToggle">
+  <span>◧</span> 索引与实验数据
+</button>
+
+<aside class="drawer" id="drawer">
+  <header>
+    <h4>索引与实验数据</h4>
+    <button class="close" id="drawerClose">×</button>
+  </header>
+  <div class="body">
+    <h5>索引状态</h5>
+    <div id="statsBody"><div class="kv"><span class="k">加载中…</span></div></div>
+
+    <h5>预处理效果</h5>
+    <div id="prepBody"></div>
+
+    <button class="reindex" id="reindexBtn">重建索引</button>
+
+    <div class="hint-note">
+      抓取与索引在命令行完成：<br>
+      <code>java -jar infoseek.jar crawl --seeds=…</code><br>
+      <code>java -jar infoseek.jar index --rebuild</code><br>
+      也可以直接点上面的「重建索引」，对已抓取的页面重新建立 Lucene 索引。
+    </div>
+  </div>
+</aside>
+
+<script src="/app.js"></script>
+</body>
+</html>

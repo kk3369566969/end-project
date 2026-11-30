@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>查询扩展与同义词：让查询更懂用户 - 信息检索技术笔记</title>
+<meta name="description" content="同义词、伪相关反馈与查询改写如何提高召回率。">
+<meta name="keywords" content="查询扩展,同义词,伪相关反馈,召回率">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">信息检索技术笔记</div>
+  <nav class="main-nav">
+    <a href="index.html">首页</a>
+    <a href="inverted-index.html">索引原理</a>
+    <a href="chinese-segmentation.html">中文处理</a>
+    <a href="web-crawler.html">抓取工具</a>
+    <a href="evaluation.html">效果评价</a>
+    <a href="about.html">关于本站</a>
+  </nav>
+  <div class="search-mini"><input type="text" placeholder="站内搜索"><button>搜索</button></div>
+</header>
+
+<div class="layout">
+  <main class="article">
+    <div class="breadcrumb"><a href="index.html">首页</a> › <a href="index.html">技术笔记</a> › 查询扩展与同义词</div>
+    <h1>查询扩展与同义词：让查询更懂用户</h1>
+    <div class="meta">作者：站长 · 发布于 2026-10-14 · 阅读 2081 · 分类：信息检索</div>
+    <p>用户输入的查询往往很短，且用词与网页正文不一致。查询扩展通过补充同义词、上下位词或相关词，把「汽车」扩展成「汽车 OR 轿车 OR 机动车」，从而提高召回率。</p>
+<p>最简单的做法是维护一张同义词表，在分析阶段用 SynonymGraphFilter 把同义词映射到同一个词项。这种方式可控、可解释，但覆盖面受限于人工维护的词表规模。</p>
+<p>伪相关反馈（Pseudo Relevance Feedback）则利用初次检索的前若干条结果，从中抽取高频词项加入查询再检索一次。它不需要人工标注，在语料较大的场景下效果稳定，但存在查询漂移的风险。</p>
+<p>现代做法更多依赖词向量与预训练语言模型做语义扩展，能够处理「换一种说法」的情况，代价是推理成本上升，且可解释性变差。工程上常用混合策略：先做同义词扩展兜底，再用语义模型重排。</p>
+<blockquote>小结：查询扩展与同义词 是理解搜索引擎内部机制的重要一环，建议结合索引结构与检索流程一起理解。</blockquote>
+    <div class="prev-next"><a href="index.html">← 返回目录</a></div>
+    
+<section class="comments">
+  <h3>读者评论（3）</h3>
+  <div class="comment"><span class="who">路人甲：</span>写得很清楚，收藏了，期待下一篇。</div>
+  <div class="comment"><span class="who">匿名用户：</span>请问倒排表压缩那段有没有代码示例？</div>
+  <div class="comment"><span class="who">学生：</span>刚好在做实验报告，太及时了。</div>
+  <div class="comment-form"><textarea placeholder="说点什么…"></textarea><button>发表评论</button></div>
+</section>
+
+  </main>
+  
+<aside class="sidebar">
+  <div class="widget">
+    <h3>热门文章</h3>
+    <ul>
+      <li><a href="inverted-index.html">倒排索引的核心思想</a></li>
+      <li><a href="bm25.html">BM25 参数怎么调</a></li>
+      <li><a href="web-crawler.html">爬虫的礼貌性</a></li>
+      <li><a href="snapshot.html">网页快照有什么用</a></li>
+    </ul>
+  </div>
+  <div class="widget ad">
+    <div class="ad-title">广告位</div>
+    <p>零基础转行数据分析，30 天项目实战训练营，扫码咨询。</p>
+  </div>
+  <div class="widget">
+    <h3>标签云</h3>
+    <p class="tags">Lucene 分词 索引 排序 爬虫 评价 压缩 快照</p>
+  </div>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+  <div class="footer-links">
+    <a href="about.html">关于我们</a> | <a href="about.html">联系方式</a> |
+    <a href="about.html">版权声明</a> | <a href="about.html">友情链接</a>
+  </div>
+  <p class="copyright">© 2026 信息检索技术笔记 · 本站内容仅用于课程实验演示 · 京ICP备00000000号</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>TF-IDF 与相关性排序的直觉 - 信息检索技术笔记</title>
+<meta name="description" content="词频与逆文档频率如何共同刻画一个词对文档的重要性。">
+<meta name="keywords" content="TF-IDF,词频,逆文档频率,权重">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">信息检索技术笔记</div>
+  <nav class="main-nav">
+    <a href="index.html">首页</a>
+    <a href="inverted-index.html">索引原理</a>
+    <a href="chinese-segmentation.html">中文处理</a>
+    <a href="web-crawler.html">抓取工具</a>
+    <a href="evaluation.html">效果评价</a>
+    <a href="about.html">关于本站</a>
+  </nav>
+  <div class="search-mini"><input type="text" placeholder="站内搜索"><button>搜索</button></div>
+</header>
+
+<div class="layout">
+  <main class="article">
+    <div class="breadcrumb"><a href="index.html">首页</a> › <a href="index.html">技术笔记</a> › TF-IDF 与相关性排序的直觉</div>
+    <h1>TF-IDF 与相关性排序的直觉</h1>
+    <div class="meta">作者：站长 · 发布于 2026-10-04 · 阅读 711 · 分类：信息检索</div>
+    <p>TF-IDF 是信息检索中最经典的词权重计算方法。它的直觉非常朴素：一个词在文档中出现得越多，说明它越能代表这篇文档；但一个词在整个文档集合中出现得越普遍（例如「的」「是」「系统」），它的区分能力就越弱。</p>
+<p>词频 TF 通常取原始出现次数，或做对数平滑以抑制长文档的优势；逆文档频率 IDF 定义为 log(N/df)，其中 N 是文档总数，df 是包含该词的文档数。两者相乘得到词项权重，再按余弦相似度与查询向量比较。</p>
+<p>TF-IDF 的缺陷在于它假设词之间相互独立，且没有考虑文档长度归一化的细节。此外 IDF 依赖全局统计量，在增量索引中会随时间漂移，需要定期重算或采用近似方案。</p>
+<p>尽管如此，TF-IDF 仍然是理解相关性排序的最好入口。现代排序模型 BM25 可以看作 TF-IDF 的饱和化改进版：它对词频做饱和处理，并用参数 b 控制文档长度归一化的强度。</p>
+<blockquote>小结：TF-IDF 与相关性排序的直觉 是理解搜索引擎内部机制的重要一环，建议结合索引结构与检索流程一起理解。</blockquote>
+    <div class="prev-next"><a href="index.html">← 返回目录</a></div>
+    
+<section class="comments">
+  <h3>读者评论（3）</h3>
+  <div class="comment"><span class="who">路人甲：</span>写得很清楚，收藏了，期待下一篇。</div>
+  <div class="comment"><span class="who">匿名用户：</span>请问倒排表压缩那段有没有代码示例？</div>
+  <div class="comment"><span class="who">学生：</span>刚好在做实验报告，太及时了。</div>
+  <div class="comment-form"><textarea placeholder="说点什么…"></textarea><button>发表评论</button></div>
+</section>
+
+  </main>
+  
+<aside class="sidebar">
+  <div class="widget">
+    <h3>热门文章</h3>
+    <ul>
+      <li><a href="inverted-index.html">倒排索引的核心思想</a></li>
+      <li><a href="bm25.html">BM25 参数怎么调</a></li>
+      <li><a href="web-crawler.html">爬虫的礼貌性</a></li>
+      <li><a href="snapshot.html">网页快照有什么用</a></li>
+    </ul>
+  </div>
+  <div class="widget ad">
+    <div class="ad-title">广告位</div>
+    <p>零基础转行数据分析，30 天项目实战训练营，扫码咨询。</p>
+  </div>
+  <div class="widget">
+    <h3>标签云</h3>
+    <p class="tags">Lucene 分词 索引 排序 爬虫 评价 压缩 快照</p>
+  </div>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+  <div class="footer-links">
+    <a href="about.html">关于我们</a> | <a href="about.html">联系方式</a> |
+    <a href="about.html">版权声明</a> | <a href="about.html">友情链接</a>
+  </div>
+  <p class="copyright">© 2026 信息检索技术笔记 · 本站内容仅用于课程实验演示 · 京ICP备00000000号</p>
+</footer>
+
+</body>
+</html>

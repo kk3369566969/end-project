@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>信息检索技术笔记 - 首页</title>
+<meta name="description" content="面向信息检索课程的技术笔记站点，覆盖倒排索引、中文分词、排序模型、爬虫与效果评价。">
+<meta name="keywords" content="信息检索,倒排索引,中文分词,搜索引擎,Lucene">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">信息检索技术笔记</div>
+  <nav class="main-nav">
+    <a href="index.html">首页</a>
+    <a href="inverted-index.html">索引原理</a>
+    <a href="chinese-segmentation.html">中文处理</a>
+    <a href="web-crawler.html">抓取工具</a>
+    <a href="evaluation.html">效果评价</a>
+    <a href="about.html">关于本站</a>
+  </nav>
+  <div class="search-mini"><input type="text" placeholder="站内搜索"><button>搜索</button></div>
+</header>
+
+<div class="layout">
+  <main class="article">
+    <h1>信息检索技术笔记</h1>
+    <p class="intro">这个站点收录了我在学习搜索引擎过程中整理的笔记，从倒排索引的数据结构，到中文分词、相关性排序、网页抓取与效果评价，尽量用可验证的例子把原理讲清楚。</p>
+    <h2>全部文章</h2>
+    <ul class="post-list">
+      <li><a href="inverted-index.html">倒排索引：搜索引擎的核心数据结构</a><span>从词典与倒排表出发，讲清倒排索引如何把文档集合组织成可快速检索的结构。</span></li>
+      <li><a href="chinese-segmentation.html">中文分词：从词典匹配到统计模型</a><span>中文没有天然词边界，分词质量直接决定检索效果。介绍三类主流分词方法。</span></li>
+      <li><a href="lucene-intro.html">Lucene 体系结构速览</a><span>Lucene 不是完整的搜索引擎，而是一个高性能的全文检索库，本文梳理它的分层结构。</span></li>
+      <li><a href="tf-idf.html">TF-IDF 与相关性排序的直觉</a><span>词频与逆文档频率如何共同刻画一个词对文档的重要性。</span></li>
+      <li><a href="bm25.html">BM25：工业界最常用的排序函数</a><span>BM25 如何在 TF-IDF 基础上引入词频饱和与文档长度归一化。</span></li>
+      <li><a href="web-crawler.html">网页爬虫的基本原理与工程约束</a><span>广度优先遍历、URL 去重、抓取礼貌性与抓取策略。</span></li>
+      <li><a href="heritrix.html">Heritrix：互联网档案馆的开源抓取工具</a><span>Heritrix 的体系结构与关键配置项，以及它在实验中的定位。</span></li>
+      <li><a href="robots.html">robots.txt 协议与爬虫礼貌性</a><span>robots.txt 的语法规则，以及爬虫应当如何遵守。</span></li>
+      <li><a href="preprocessing.html">网页预处理：正文抽取与噪声去除</a><span>原始网页中充斥着导航、广告与页脚，预处理要做的就是把它们剥掉。</span></li>
+      <li><a href="snapshot.html">网页快照：为什么搜索引擎要保存副本</a><span>快照的作用、实现方式与存储代价。</span></li>
+      <li><a href="boolean-retrieval.html">布尔检索模型：精确但生硬</a><span>AND、OR、NOT 的组合语义，以及布尔模型的优缺点。</span></li>
+      <li><a href="vsm.html">向量空间模型与余弦相似度</a><span>把文档与查询都表示为向量，用夹角衡量相关性。</span></li>
+      <li><a href="pagerank.html">PageRank：用链接投票决定网页重要性</a><span>链接分析如何为网页赋予与查询无关的全局重要性。</span></li>
+      <li><a href="query-expansion.html">查询扩展与同义词：让查询更懂用户</a><span>同义词、伪相关反馈与查询改写如何提高召回率。</span></li>
+      <li><a href="evaluation.html">搜索引擎效果评价：准确率、召回率与 NDCG</a><span>如何用可量化的指标判断一个检索系统好不好。</span></li>
+      <li><a href="index-compression.html">索引压缩与检索性能优化</a><span>倒排表的压缩编码、跳表与缓存策略如何影响查询延迟。</span></li>
+    </ul>
+  </main>
+  
+<aside class="sidebar">
+  <div class="widget">
+    <h3>热门文章</h3>
+    <ul>
+      <li><a href="inverted-index.html">倒排索引的核心思想</a></li>
+      <li><a href="bm25.html">BM25 参数怎么调</a></li>
+      <li><a href="web-crawler.html">爬虫的礼貌性</a></li>
+      <li><a href="snapshot.html">网页快照有什么用</a></li>
+    </ul>
+  </div>
+  <div class="widget ad">
+    <div class="ad-title">广告位</div>
+    <p>零基础转行数据分析，30 天项目实战训练营，扫码咨询。</p>
+  </div>
+  <div class="widget">
+    <h3>标签云</h3>
+    <p class="tags">Lucene 分词 索引 排序 爬虫 评价 压缩 快照</p>
+  </div>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+  <div class="footer-links">
+    <a href="about.html">关于我们</a> | <a href="about.html">联系方式</a> |
+    <a href="about.html">版权声明</a> | <a href="about.html">友情链接</a>
+  </div>
+  <p class="copyright">© 2026 信息检索技术笔记 · 本站内容仅用于课程实验演示 · 京ICP备00000000号</p>
+</footer>
+
+</body>
+</html>

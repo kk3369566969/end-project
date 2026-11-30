@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>网页预处理：正文抽取与噪声去除 - 信息检索技术笔记</title>
+<meta name="description" content="原始网页中充斥着导航、广告与页脚，预处理要做的就是把它们剥掉。">
+<meta name="keywords" content="预处理,正文抽取,去噪,HTML解析">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">信息检索技术笔记</div>
+  <nav class="main-nav">
+    <a href="index.html">首页</a>
+    <a href="inverted-index.html">索引原理</a>
+    <a href="chinese-segmentation.html">中文处理</a>
+    <a href="web-crawler.html">抓取工具</a>
+    <a href="evaluation.html">效果评价</a>
+    <a href="about.html">关于本站</a>
+  </nav>
+  <div class="search-mini"><input type="text" placeholder="站内搜索"><button>搜索</button></div>
+</header>
+
+<div class="layout">
+  <main class="article">
+    <div class="breadcrumb"><a href="index.html">首页</a> › <a href="index.html">技术笔记</a> › 网页预处理</div>
+    <h1>网页预处理：正文抽取与噪声去除</h1>
+    <div class="meta">作者：站长 · 发布于 2026-10-09 · 阅读 1396 · 分类：信息检索</div>
+    <p>爬虫抓到的原始网页是完整的 HTML，其中真正的正文往往只占很小一部分，其余是导航栏、侧边栏、广告位、相关推荐、版权页脚与评论区。若不去噪直接建索引，倒排表会被大量重复的模板文本污染，检索精度明显下降。</p>
+<p>基于 DOM 的去噪方法最直接：先移除 script、style、iframe、form 等非正文节点，再按标签语义去掉 nav、header、footer、aside，最后用 CSS 类名黑名单（如 nav、sidebar、ad、comment）清理模板区块。</p>
+<p>更进一步的做法是正文容器识别：在 article、main、#content、.post 等候选容器中选择文本最长的作为正文，或使用基于文本密度的算法（如 Readability）自动判断。对新闻类页面，这类方法的效果通常好于纯标签规则。</p>
+<p>去噪效果可以用「噪声占比」量化，即被丢弃文本长度与原始全文长度之比。实验中可以观察到：模板越重的站点，噪声占比越高，预处理带来的索引体积下降也越明显。</p>
+<blockquote>小结：网页预处理 是理解搜索引擎内部机制的重要一环，建议结合索引结构与检索流程一起理解。</blockquote>
+    <div class="prev-next"><a href="index.html">← 返回目录</a></div>
+    
+<section class="comments">
+  <h3>读者评论（3）</h3>
+  <div class="comment"><span class="who">路人甲：</span>写得很清楚，收藏了，期待下一篇。</div>
+  <div class="comment"><span class="who">匿名用户：</span>请问倒排表压缩那段有没有代码示例？</div>
+  <div class="comment"><span class="who">学生：</span>刚好在做实验报告，太及时了。</div>
+  <div class="comment-form"><textarea placeholder="说点什么…"></textarea><button>发表评论</button></div>
+</section>
+
+  </main>
+  
+<aside class="sidebar">
+  <div class="widget">
+    <h3>热门文章</h3>
+    <ul>
+      <li><a href="inverted-index.html">倒排索引的核心思想</a></li>
+      <li><a href="bm25.html">BM25 参数怎么调</a></li>
+      <li><a href="web-crawler.html">爬虫的礼貌性</a></li>
+      <li><a href="snapshot.html">网页快照有什么用</a></li>
+    </ul>
+  </div>
+  <div class="widget ad">
+    <div class="ad-title">广告位</div>
+    <p>零基础转行数据分析，30 天项目实战训练营，扫码咨询。</p>
+  </div>
+  <div class="widget">
+    <h3>标签云</h3>
+    <p class="tags">Lucene 分词 索引 排序 爬虫 评价 压缩 快照</p>
+  </div>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+  <div class="footer-links">
+    <a href="about.html">关于我们</a> | <a href="about.html">联系方式</a> |
+    <a href="about.html">版权声明</a> | <a href="about.html">友情链接</a>
+  </div>
+  <p class="copyright">© 2026 信息检索技术笔记 · 本站内容仅用于课程实验演示 · 京ICP备00000000号</p>
+</footer>
+
+</body>
+</html>

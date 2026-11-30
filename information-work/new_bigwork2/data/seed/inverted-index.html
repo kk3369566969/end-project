@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>倒排索引：搜索引擎的核心数据结构 - 信息检索技术笔记</title>
+<meta name="description" content="从词典与倒排表出发，讲清倒排索引如何把文档集合组织成可快速检索的结构。">
+<meta name="keywords" content="倒排索引,词典,倒排表,检索">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">信息检索技术笔记</div>
+  <nav class="main-nav">
+    <a href="index.html">首页</a>
+    <a href="inverted-index.html">索引原理</a>
+    <a href="chinese-segmentation.html">中文处理</a>
+    <a href="web-crawler.html">抓取工具</a>
+    <a href="evaluation.html">效果评价</a>
+    <a href="about.html">关于本站</a>
+  </nav>
+  <div class="search-mini"><input type="text" placeholder="站内搜索"><button>搜索</button></div>
+</header>
+
+<div class="layout">
+  <main class="article">
+    <div class="breadcrumb"><a href="index.html">首页</a> › <a href="index.html">技术笔记</a> › 倒排索引</div>
+    <h1>倒排索引：搜索引擎的核心数据结构</h1>
+    <div class="meta">作者：站长 · 发布于 2026-10-01 · 阅读 300 · 分类：信息检索</div>
+    <p>倒排索引（Inverted Index）把「文档到词」的正向关系反转成「词到文档」的映射，是搜索引擎能够在上亿网页中毫秒级返回结果的根本原因。一个倒排索引由词典（Term Dictionary）和倒排表（Posting List）两部分组成：词典保存全部词项并支持快速查找，倒排表记录每个词项出现在哪些文档、出现几次、出现在什么位置。</p>
+<p>构建倒排索引的典型流程是：先对网页正文分词得到词项序列，再统计每个词项在文档内的词频与位置，最后按词项归并排序写入磁盘。若保存位置信息，就能支持短语查询与邻近查询；若只保存文档编号，索引体积更小，但只能做词项是否存在判断。</p>
+<p>倒排表常用的压缩方法包括差值编码（Delta Encoding）与可变字节编码（VByte），以及更紧凑的 PForDelta。由于文档编号在倒排表中是递增的，存储相邻编号的差值而不是编号本身，可以显著降低每个整数所需的比特数。</p>
+<p>在 Lucene 中，倒排索引按段（Segment）组织，每个段是一份不可变的索引文件集合。新增文档会写入新段，删除文档只做标记，后台合并策略再把小段合并成大段。这种设计换来的是写入吞吐与并发查询能力，代价是删除的空间回收需要依靠段的合并。</p>
+<blockquote>小结：倒排索引 是理解搜索引擎内部机制的重要一环，建议结合索引结构与检索流程一起理解。</blockquote>
+    <div class="prev-next"><a href="index.html">← 返回目录</a></div>
+    
+<section class="comments">
+  <h3>读者评论（3）</h3>
+  <div class="comment"><span class="who">路人甲：</span>写得很清楚，收藏了，期待下一篇。</div>
+  <div class="comment"><span class="who">匿名用户：</span>请问倒排表压缩那段有没有代码示例？</div>
+  <div class="comment"><span class="who">学生：</span>刚好在做实验报告，太及时了。</div>
+  <div class="comment-form"><textarea placeholder="说点什么…"></textarea><button>发表评论</button></div>
+</section>
+
+  </main>
+  
+<aside class="sidebar">
+  <div class="widget">
+    <h3>热门文章</h3>
+    <ul>
+      <li><a href="inverted-index.html">倒排索引的核心思想</a></li>
+      <li><a href="bm25.html">BM25 参数怎么调</a></li>
+      <li><a href="web-crawler.html">爬虫的礼貌性</a></li>
+      <li><a href="snapshot.html">网页快照有什么用</a></li>
+    </ul>
+  </div>
+  <div class="widget ad">
+    <div class="ad-title">广告位</div>
+    <p>零基础转行数据分析，30 天项目实战训练营，扫码咨询。</p>
+  </div>
+  <div class="widget">
+    <h3>标签云</h3>
+    <p class="tags">Lucene 分词 索引 排序 爬虫 评价 压缩 快照</p>
+  </div>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+  <div class="footer-links">
+    <a href="about.html">关于我们</a> | <a href="about.html">联系方式</a> |
+    <a href="about.html">版权声明</a> | <a href="about.html">友情链接</a>
+  </div>
+  <p class="copyright">© 2026 信息检索技术笔记 · 本站内容仅用于课程实验演示 · 京ICP备00000000号</p>
+</footer>
+
+</body>
+</html>

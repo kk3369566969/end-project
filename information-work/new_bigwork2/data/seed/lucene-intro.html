@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Lucene 体系结构速览 - 信息检索技术笔记</title>
+<meta name="description" content="Lucene 不是完整的搜索引擎，而是一个高性能的全文检索库，本文梳理它的分层结构。">
+<meta name="keywords" content="Lucene,索引,检索,Analyzer,Segment">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">信息检索技术笔记</div>
+  <nav class="main-nav">
+    <a href="index.html">首页</a>
+    <a href="inverted-index.html">索引原理</a>
+    <a href="chinese-segmentation.html">中文处理</a>
+    <a href="web-crawler.html">抓取工具</a>
+    <a href="evaluation.html">效果评价</a>
+    <a href="about.html">关于本站</a>
+  </nav>
+  <div class="search-mini"><input type="text" placeholder="站内搜索"><button>搜索</button></div>
+</header>
+
+<div class="layout">
+  <main class="article">
+    <div class="breadcrumb"><a href="index.html">首页</a> › <a href="index.html">技术笔记</a> › Lucene 体系结构速览</div>
+    <h1>Lucene 体系结构速览</h1>
+    <div class="meta">作者：站长 · 发布于 2026-10-03 · 阅读 574 · 分类：信息检索</div>
+    <p>Lucene 是一个用 Java 编写的高性能全文检索库，它不提供爬虫、不提供界面，只负责「把文本变成索引」和「在索引上做检索」这两件事。搜索引擎、站内搜索、日志分析系统往往以 Lucene 为底层，再自行搭建抓取、预处理与展示层。</p>
+<p>从分层看，Lucene 由索引模块（IndexWriter、Segment、Directory）、分析模块（Analyzer、Tokenizer、TokenFilter）、检索模块（IndexSearcher、Query、Collector）与打分模块（Similarity）组成。Directory 抽象了存储介质，既可以是内存，也可以是本地文件系统。</p>
+<p>一次检索的流程是：QueryParser 把用户输入解析成 Query 对象树；IndexSearcher 在词典中定位词项、读取倒排表求交集；Collector 收集候选文档并按得分排序；最后取出存储字段（Stored Fields）用于展示摘要。</p>
+<p>Lucene 9 要求 JDK 11 及以上，索引文件格式向后兼容性良好。使用中最容易踩的坑是 Analyzer 不一致：建索引与查询必须使用同一套分析链，否则会出现「明明有这个词却搜不到」的问题。</p>
+<blockquote>小结：Lucene 体系结构速览 是理解搜索引擎内部机制的重要一环，建议结合索引结构与检索流程一起理解。</blockquote>
+    <div class="prev-next"><a href="index.html">← 返回目录</a></div>
+    
+<section class="comments">
+  <h3>读者评论（3）</h3>
+  <div class="comment"><span class="who">路人甲：</span>写得很清楚，收藏了，期待下一篇。</div>
+  <div class="comment"><span class="who">匿名用户：</span>请问倒排表压缩那段有没有代码示例？</div>
+  <div class="comment"><span class="who">学生：</span>刚好在做实验报告，太及时了。</div>
+  <div class="comment-form"><textarea placeholder="说点什么…"></textarea><button>发表评论</button></div>
+</section>
+
+  </main>
+  
+<aside class="sidebar">
+  <div class="widget">
+    <h3>热门文章</h3>
+    <ul>
+      <li><a href="inverted-index.html">倒排索引的核心思想</a></li>
+      <li><a href="bm25.html">BM25 参数怎么调</a></li>
+      <li><a href="web-crawler.html">爬虫的礼貌性</a></li>
+      <li><a href="snapshot.html">网页快照有什么用</a></li>
+    </ul>
+  </div>
+  <div class="widget ad">
+    <div class="ad-title">广告位</div>
+    <p>零基础转行数据分析，30 天项目实战训练营，扫码咨询。</p>
+  </div>
+  <div class="widget">
+    <h3>标签云</h3>
+    <p class="tags">Lucene 分词 索引 排序 爬虫 评价 压缩 快照</p>
+  </div>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+  <div class="footer-links">
+    <a href="about.html">关于我们</a> | <a href="about.html">联系方式</a> |
+    <a href="about.html">版权声明</a> | <a href="about.html">友情链接</a>
+  </div>
+  <p class="copyright">© 2026 信息检索技术笔记 · 本站内容仅用于课程实验演示 · 京ICP备00000000号</p>
+</footer>
+
+</body>
+</html>

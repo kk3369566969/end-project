@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>中文分词：从词典匹配到统计模型 - 信息检索技术笔记</title>
+<meta name="description" content="中文没有天然词边界，分词质量直接决定检索效果。介绍三类主流分词方法。">
+<meta name="keywords" content="中文分词,词典,隐马尔可夫,双向最大匹配">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">信息检索技术笔记</div>
+  <nav class="main-nav">
+    <a href="index.html">首页</a>
+    <a href="inverted-index.html">索引原理</a>
+    <a href="chinese-segmentation.html">中文处理</a>
+    <a href="web-crawler.html">抓取工具</a>
+    <a href="evaluation.html">效果评价</a>
+    <a href="about.html">关于本站</a>
+  </nav>
+  <div class="search-mini"><input type="text" placeholder="站内搜索"><button>搜索</button></div>
+</header>
+
+<div class="layout">
+  <main class="article">
+    <div class="breadcrumb"><a href="index.html">首页</a> › <a href="index.html">技术笔记</a> › 中文分词</div>
+    <h1>中文分词：从词典匹配到统计模型</h1>
+    <div class="meta">作者：站长 · 发布于 2026-10-02 · 阅读 437 · 分类：信息检索</div>
+    <p>与英文用空格切分单词不同，中文句子是连续的汉字序列，搜索引擎必须先做分词才能建立词项级的倒排索引。分词结果直接影响召回率与准确率：切得太细会产生大量无意义词项，切得太粗又会漏掉用户可能的查询词。</p>
+<p>基于词典的分词方法包括正向最大匹配、逆向最大匹配与双向最大匹配。它们实现简单、速度极快，但对未登录词（人名、地名、新词）无能为力，且不同词典会导致切分结果不一致。</p>
+<p>基于统计的分词方法把分词看成序列标注问题，常用隐马尔可夫模型（HMM）或条件随机场（CRF），通过大规模语料学习字与字之间成词的概率。这类方法对未登录词更鲁棒，但需要训练语料，且可能切出词典中不存在的词。</p>
+<p>Lucene 提供的 SmartChineseAnalyzer 采用词典加 HMM 的混合方案，兼顾速度与准确率；工业界常用 IKAnalyzer、jieba 等分词器。工程上还有一个常用技巧：索引时用细粒度分词提高召回，查询时用粗粒度分词提高准确率。</p>
+<blockquote>小结：中文分词 是理解搜索引擎内部机制的重要一环，建议结合索引结构与检索流程一起理解。</blockquote>
+    <div class="prev-next"><a href="index.html">← 返回目录</a></div>
+    
+<section class="comments">
+  <h3>读者评论（3）</h3>
+  <div class="comment"><span class="who">路人甲：</span>写得很清楚，收藏了，期待下一篇。</div>
+  <div class="comment"><span class="who">匿名用户：</span>请问倒排表压缩那段有没有代码示例？</div>
+  <div class="comment"><span class="who">学生：</span>刚好在做实验报告，太及时了。</div>
+  <div class="comment-form"><textarea placeholder="说点什么…"></textarea><button>发表评论</button></div>
+</section>
+
+  </main>
+  
+<aside class="sidebar">
+  <div class="widget">
+    <h3>热门文章</h3>
+    <ul>
+      <li><a href="inverted-index.html">倒排索引的核心思想</a></li>
+      <li><a href="bm25.html">BM25 参数怎么调</a></li>
+      <li><a href="web-crawler.html">爬虫的礼貌性</a></li>
+      <li><a href="snapshot.html">网页快照有什么用</a></li>
+    </ul>
+  </div>
+  <div class="widget ad">
+    <div class="ad-title">广告位</div>
+    <p>零基础转行数据分析，30 天项目实战训练营，扫码咨询。</p>
+  </div>
+  <div class="widget">
+    <h3>标签云</h3>
+    <p class="tags">Lucene 分词 索引 排序 爬虫 评价 压缩 快照</p>
+  </div>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+  <div class="footer-links">
+    <a href="about.html">关于我们</a> | <a href="about.html">联系方式</a> |
+    <a href="about.html">版权声明</a> | <a href="about.html">友情链接</a>
+  </div>
+  <p class="copyright">© 2026 信息检索技术笔记 · 本站内容仅用于课程实验演示 · 京ICP备00000000号</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,38 @@
+# ---------- 依赖 ----------
+node_modules/
+.pnpm-store/
+
+# ---------- 构建 / 编译产物 ----------
+target/
+.build/
+dist/
+bin/
+obj/
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# ---------- 生成结果 / 抓取数据（可由源码复现） ----------
+information-work/*/output/
+information-work/*/*/output/
+information-work/new_bigwork2/data-real/
+
+# ---------- 工具导出与缓存 ----------
+.modao-export/
+*.genie
+.workbuddy/
+
+# ---------- 临时文件 ----------
+*.tmp
+~$*
+*.log
+
+# ---------- 系统 / 编辑器 ----------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>PageRank：用链接投票决定网页重要性 - 信息检索技术笔记</title>
+<meta name="description" content="链接分析如何为网页赋予与查询无关的全局重要性。">
+<meta name="keywords" content="PageRank,链接分析,权威性,图算法">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">信息检索技术笔记</div>
+  <nav class="main-nav">
+    <a href="index.html">首页</a>
+    <a href="inverted-index.html">索引原理</a>
+    <a href="chinese-segmentation.html">中文处理</a>
+    <a href="web-crawler.html">抓取工具</a>
+    <a href="evaluation.html">效果评价</a>
+    <a href="about.html">关于本站</a>
+  </nav>
+  <div class="search-mini"><input type="text" placeholder="站内搜索"><button>搜索</button></div>
+</header>
+
+<div class="layout">
+  <main class="article">
+    <div class="breadcrumb"><a href="index.html">首页</a> › <a href="index.html">技术笔记</a> › PageRank</div>
+    <h1>PageRank：用链接投票决定网页重要性</h1>
+    <div class="meta">作者：站长 · 发布于 2026-10-13 · 阅读 1944 · 分类：信息检索</div>
+    <p>PageRank 的核心思想是「被更多重要页面链接的页面更重要」。它把整个 Web 看作有向图，节点是页面、边是超链接，通过迭代计算为每个页面分配一个全局重要性分数。</p>
+<p>计算时，每个页面把自己的分数平均分配给它的出链页面，再对所有入链求和。为避免悬挂节点与循环链接导致分数不收敛，引入了阻尼系数 d（通常取 0.85）与随机跳转项，使迭代过程满足马尔可夫链的平稳分布条件。</p>
+<p>PageRank 与查询无关，属于全局先验；实际排序时通常把它与查询相关的文本得分加权融合。这样既保证了权威性，又保证了主题相关性，是早期 Google 相对同期搜索引擎的关键差异。</p>
+<p>PageRank 的工程挑战在于规模：数十亿节点、上百亿边的图迭代收敛需要分布式计算框架支持。此外链接作弊（链接农场）会污染分数，需要配合反作弊策略使用。</p>
+<blockquote>小结：PageRank 是理解搜索引擎内部机制的重要一环，建议结合索引结构与检索流程一起理解。</blockquote>
+    <div class="prev-next"><a href="index.html">← 返回目录</a></div>
+    
+<section class="comments">
+  <h3>读者评论（3）</h3>
+  <div class="comment"><span class="who">路人甲：</span>写得很清楚，收藏了，期待下一篇。</div>
+  <div class="comment"><span class="who">匿名用户：</span>请问倒排表压缩那段有没有代码示例？</div>
+  <div class="comment"><span class="who">学生：</span>刚好在做实验报告，太及时了。</div>
+  <div class="comment-form"><textarea placeholder="说点什么…"></textarea><button>发表评论</button></div>
+</section>
+
+  </main>
+  
+<aside class="sidebar">
+  <div class="widget">
+    <h3>热门文章</h3>
+    <ul>
+      <li><a href="inverted-index.html">倒排索引的核心思想</a></li>
+      <li><a href="bm25.html">BM25 参数怎么调</a></li>
+      <li><a href="web-crawler.html">爬虫的礼貌性</a></li>
+      <li><a href="snapshot.html">网页快照有什么用</a></li>
+    </ul>
+  </div>
+  <div class="widget ad">
+    <div class="ad-title">广告位</div>
+    <p>零基础转行数据分析，30 天项目实战训练营，扫码咨询。</p>
+  </div>
+  <div class="widget">
+    <h3>标签云</h3>
+    <p class="tags">Lucene 分词 索引 排序 爬虫 评价 压缩 快照</p>
+  </div>
+</aside>
+
+</div>
+
+<footer class="site-footer">
+  <div class="footer-links">
+    <a href="about.html">关于我们</a> | <a href="about.html">联系方式</a> |
+    <a href="about.html">版权声明</a> | <a href="about.html">友情链接</a>
+  </div>
+  <p class="copyright">© 2026 信息检索技术笔记 · 本站内容仅用于课程实验演示 · 京ICP备00000000号</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,38 @@
+body{margin:0;font-family:-apple-system,"Microsoft YaHei",sans-serif;color:#333;background:#f6f7f9;line-height:1.75}
+a{color:#1a56b8;text-decoration:none}
+.site-header{display:flex;align-items:center;gap:24px;padding:14px 32px;background:#fff;border-bottom:1px solid #e6e8ec;flex-wrap:wrap}
+.logo{font-size:20px;font-weight:700;color:#12326b}
+.main-nav a{margin-right:16px;color:#555;font-size:14px}
+.search-mini input{border:1px solid #dcdfe6;border-radius:4px;padding:5px 8px;font-size:13px}
+.search-mini button{border:0;background:#1a56b8;color:#fff;border-radius:4px;padding:6px 12px;font-size:13px}
+.layout{display:flex;gap:24px;max-width:1080px;margin:24px auto;padding:0 20px;align-items:flex-start}
+.article{flex:1;background:#fff;padding:28px 34px;border:1px solid #e6e8ec;border-radius:6px;min-width:0}
+.article h1{font-size:26px;margin:8px 0 10px;color:#12326b}
+.article h2{font-size:19px;margin-top:28px}
+.meta{color:#8a919c;font-size:13px;margin-bottom:18px}
+.breadcrumb{font-size:13px;color:#8a919c}
+.article p{margin:14px 0;font-size:15.5px}
+.article blockquote{margin:20px 0;padding:12px 16px;background:#f2f6ff;border-left:3px solid #1a56b8;color:#41506b;font-size:14.5px}
+.intro{color:#555;font-size:16px}
+.post-list{list-style:none;padding:0}
+.post-list li{padding:14px 0;border-bottom:1px dashed #e6e8ec}
+.post-list li a{font-size:16.5px;font-weight:600;display:block;margin-bottom:4px}
+.post-list li span{color:#7b8391;font-size:13.5px}
+.sidebar{width:260px;flex-shrink:0}
+.widget{background:#fff;border:1px solid #e6e8ec;border-radius:6px;padding:16px 18px;margin-bottom:16px}
+.widget h3{margin:0 0 10px;font-size:15px;color:#12326b}
+.widget ul{margin:0;padding-left:18px;font-size:14px}
+.widget li{margin:6px 0}
+.widget.ad{background:#fffdf3;border-color:#f0e3bc}
+.ad-title{font-size:12px;color:#a08b4d;margin-bottom:6px}
+.tags{color:#7b8391;font-size:13.5px}
+.comments{margin-top:32px;border-top:1px solid #e6e8ec;padding-top:18px}
+.comments h3{font-size:16px}
+.comment{font-size:14px;padding:8px 0;border-bottom:1px dashed #eef0f3;color:#555}
+.comment .who{color:#12326b;font-weight:600}
+.comment-form{margin-top:12px}
+.comment-form textarea{width:100%;height:64px;border:1px solid #dcdfe6;border-radius:4px;padding:8px;font-family:inherit;font-size:13.5px}
+.comment-form button{margin-top:8px;border:0;background:#1a56b8;color:#fff;border-radius:4px;padding:7px 16px;font-size:13.5px}
+.site-footer{max-width:1080px;margin:20px auto 40px;padding:18px 20px;color:#8a919c;font-size:13px;text-align:center}
+.footer-links a{color:#8a919c}
+.prev-next{margin-top:26px;font-size:14px}
