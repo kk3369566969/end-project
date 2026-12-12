@@ -27,6 +27,9 @@ information-work/*/*/data-*/
 *.genie
 .workbuddy/
 
+# ---------- 打包产物（超 GitHub 单文件 100MB 限制，走 Release 分发） ----------
+information-work/*.zip
+
 # ---------- 临时文件 ----------
 *.tmp
 ~$*
