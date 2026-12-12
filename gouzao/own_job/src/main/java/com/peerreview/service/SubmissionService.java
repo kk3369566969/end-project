@@ -1,6 +1,7 @@
 package com.peerreview.service;
 
 import com.peerreview.common.AppLogger;
+import com.peerreview.common.FileStore;
 import com.peerreview.common.Text;
 import com.peerreview.common.ValidationException;
 import com.peerreview.dao.AssignmentDao;
@@ -10,6 +11,7 @@ import com.peerreview.domain.Submission;
 import com.peerreview.domain.SubmissionRow;
 import com.peerreview.domain.User;
 
+import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -34,11 +36,26 @@ public final class SubmissionService {
     }
 
     /**
-     * 提交或更新作业内容。
+     * 提交或更新作业内容（不含附件）。
      *
      * @return 保存后的提交记录
      */
     public Submission submit(User student, long assignmentId, String content) {
+        return submit(student, assignmentId, content, null, false);
+    }
+
+    /**
+     * 提交或更新作业内容，可附带作业文档。
+     *
+     * <p>附件规则：选了新文件就替换（旧文件在落库成功后删除）；勾选移除则清空；
+     * 两者都没有时保留原附件，避免「只改正文」把附件弄丢。</p>
+     *
+     * @param attachment       学生选择的本地文件，可为空
+     * @param removeAttachment 是否移除已有附件
+     * @return 保存后的提交记录
+     */
+    public Submission submit(User student, long assignmentId, String content,
+                             Path attachment, boolean removeAttachment) {
         if (student.isTeacher()) {
             throw new ValidationException("教师账号不能提交作业");
         }
@@ -64,13 +81,33 @@ public final class SubmissionService {
         }
 
         LocalDateTime now = LocalDateTime.now();
+        FileStore.StoredFile stored = attachment == null ? null : FileStore.save(attachment, "submissions");
         Optional<Submission> existing = submissionDao.findByAssignmentAndStudent(assignmentId, student.getId());
         if (existing.isPresent()) {
             Submission submission = existing.get();
+            String previous = submission.getAttachmentPath();
             submission.setContent(safeContent);
             submission.setUpdatedAt(now);
-            submissionDao.update(submission);
-            AppLogger.get().info("学生 " + student.getUsername() + " 更新了作业提交：assignmentId=" + assignmentId);
+            if (stored != null) {
+                submission.setAttachmentPath(stored.path());
+                submission.setAttachmentName(stored.name());
+            } else if (removeAttachment) {
+                submission.setAttachmentPath(null);
+                submission.setAttachmentName(null);
+            }
+            try {
+                submissionDao.update(submission);
+            } catch (RuntimeException ex) {
+                if (stored != null) {
+                    FileStore.deleteQuietly(stored.path());
+                }
+                throw ex;
+            }
+            if (previous != null && !previous.equals(submission.getAttachmentPath())) {
+                FileStore.deleteQuietly(previous);
+            }
+            AppLogger.get().info("学生 " + student.getUsername() + " 更新了作业提交：assignmentId=" + assignmentId
+                    + (stored == null ? "" : "，附件 " + stored.name()));
             return submission;
         }
         Submission submission = new Submission();
@@ -79,8 +116,20 @@ public final class SubmissionService {
         submission.setContent(safeContent);
         submission.setSubmittedAt(now);
         submission.setUpdatedAt(now);
-        submission.setId(submissionDao.insert(submission));
-        AppLogger.get().info("学生 " + student.getUsername() + " 提交作业：assignmentId=" + assignmentId);
+        if (stored != null) {
+            submission.setAttachmentPath(stored.path());
+            submission.setAttachmentName(stored.name());
+        }
+        try {
+            submission.setId(submissionDao.insert(submission));
+        } catch (RuntimeException ex) {
+            if (stored != null) {
+                FileStore.deleteQuietly(stored.path());
+            }
+            throw ex;
+        }
+        AppLogger.get().info("学生 " + student.getUsername() + " 提交作业：assignmentId=" + assignmentId
+                + (stored == null ? "" : "，附件 " + stored.name()));
         return submission;
     }
 

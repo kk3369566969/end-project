@@ -83,7 +83,9 @@ public final class TeacherCoursePage implements Page {
                 new SimpleTableModel.Column<>("作业名称", 250, Assignment::getTitle),
                 new SimpleTableModel.Column<>("状态", 104, a -> Badges.assignment(a.getStatus())),
                 new SimpleTableModel.Column<>("每份评审人数", 110, a -> a.getReviewersPerSubmission() + " 人"),
-                new SimpleTableModel.Column<>("截止时间", 150, a -> com.peerreview.common.Dates.format(a.getDeadline())),
+                new SimpleTableModel.Column<>("提交截止", 130, a -> com.peerreview.common.Dates.format(a.getDeadline())),
+                new SimpleTableModel.Column<>("互评截止", 130, a -> a.getReviewDeadline() == null ? "不限"
+                        : com.peerreview.common.Dates.format(a.getReviewDeadline())),
                 new SimpleTableModel.Column<>("互评方式", 88, a -> a.isAnonymous() ? "匿名" : "实名"),
                 new SimpleTableModel.Column<>("提交数", 84, a -> context.submissions().countByAssignment(a.getId()) + " 份")));
         assignmentTable = Ui.table(assignmentModel);

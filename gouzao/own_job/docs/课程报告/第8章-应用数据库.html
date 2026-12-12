@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>第 8 章 应用数据库</title>
+<style>
+  @page {
+    margin: 2.6cm 2.4cm 2.4cm 2.6cm;
+    @bottom-center { content: counter(page); }
+  }
+  @page cover {
+    @bottom-center { content: none; }
+  }
+  section[role="cover"] { page: cover; }
+
+
+  :root {
+    --fs-h1: var(--typography-fontSize-h1, 15pt);
+    --fs-h2: var(--typography-fontSize-h2, 14pt);
+    --fs-h3: var(--typography-fontSize-h3, 12pt);
+    --fs-body: var(--typography-fontSize-body, 12pt);
+    --fs-small: var(--typography-fontSize-caption, 10.5pt);
+    --fs-code: 10.5pt;
+    --fs-cover-title: 26pt;
+    --fs-cover-subtitle: 15pt;
+    --ff-heading: var(--typography-fontFamily-heading, "黑体", SimHei, sans-serif);
+    --ff-body: var(--typography-fontFamily-body, "宋体", SimSun, serif);
+    --ff-code: var(--typography-fontFamily-code, "Courier New", Consolas, monospace);
+    --lh-body: var(--typography-lineHeight-body, 1.5);
+    --color-primary: var(--color-primary, #000000);
+    --color-text: var(--color-text, #000000);
+    --color-bg: var(--color-background, #ffffff);
+    --color-muted: #555555;
+    --color-border: #999999;
+    --color-code-bg: #f5f6f8;
+    --color-th-bg: var(--color-tableHeaderBg, #f0f0f0);
+    --spacing-paragraph: 0.45em;
+    --spacing-block: 0.9em;
+    --spacing-section: 1.5em;
+    --spacing-none: 0;
+    --spacing-li: 0.2em;
+    --spacing-cellPad: 0.32em 0.5em;
+    --spacing-codePadX: 0.9em;
+    --spacing-codePadY: 0.6em;
+    --spacing-notePad: 0.4em 0.8em;
+    --spacing-listLeft: 2.2em;
+    --spacing-tocItem: 0.25em;
+    --spacing-tocLeft: 1.6em;
+    --spacing-coverTitleTop: 3.5cm;
+    --spacing-coverTitleGap: 0.6em;
+    --spacing-coverSubGap: 2.0cm;
+    --spacing-coverMeta: 0.5em;
+    --margin-page: 2.6cm;
+    --size-content-width: 16.0cm;
+  }
+
+
+  * { box-sizing: border-box; }
+  body {
+    font-family: var(--ff-body);
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    color: var(--color-text);
+    background: var(--color-bg);
+    max-width: var(--size-content-width);
+    margin-left: auto;
+    margin-right: auto;
+  }
+  h1, h2, h3 { font-family: var(--ff-heading); font-weight: bold; color: var(--color-primary); }
+  h1 { font-size: var(--fs-h1); margin-top: var(--spacing-section); margin-bottom: var(--spacing-block); }
+  h2 { font-size: var(--fs-h2); margin-top: var(--spacing-block); margin-bottom: var(--spacing-paragraph); }
+  h3 { font-size: var(--fs-h3); margin-top: var(--spacing-block); margin-bottom: var(--spacing-paragraph); }
+  p { font-size: var(--fs-body); text-indent: 2em; margin-top: var(--spacing-none); margin-bottom: var(--spacing-paragraph); text-align: justify; }
+  ul, ol { margin-top: var(--spacing-none); margin-bottom: var(--spacing-paragraph); padding-left: var(--spacing-listLeft); }
+  li { font-size: var(--fs-body); margin-bottom: var(--spacing-li); text-align: justify; }
+  strong { font-weight: bold; }
+  code { font-family: var(--ff-code); font-size: var(--fs-code); }
+
+  .cover-title { text-align: center; font-family: var(--ff-heading); font-size: var(--fs-cover-title); font-weight: bold; text-indent: 0; margin-top: var(--spacing-coverTitleTop); margin-bottom: var(--spacing-coverTitleGap); }
+  .cover-subtitle { text-align: center; font-size: var(--fs-cover-subtitle); text-indent: 0; color: var(--color-muted); margin-bottom: var(--spacing-coverSubGap); }
+  .cover-meta { text-align: center; font-size: var(--fs-body); text-indent: 0; margin-bottom: var(--spacing-coverMeta); color: var(--color-text); }
+
+  .doc-toc { margin-bottom: var(--spacing-section); }
+  .toc-title { text-align: center; font-family: var(--ff-heading); font-size: var(--fs-h2); font-weight: bold; text-indent: 0; margin-bottom: var(--spacing-block); letter-spacing: var(--spacing-tocItem); }
+  .toc-list, .toc-list ol { list-style: none; list-style-type: none; padding-left: var(--spacing-none); }
+  .toc-list li { text-indent: 0; margin-bottom: var(--spacing-tocItem); }
+  .toc-list ol li { padding-left: var(--spacing-tocLeft); }
+  .toc-list a { color: var(--color-primary); text-decoration: none; }
+
+  .abstract { margin-bottom: var(--spacing-section); }
+  .abstract-heading { font-family: var(--ff-heading); font-weight: bold; font-size: var(--fs-h2); text-indent: 0; margin-bottom: var(--spacing-paragraph); }
+  .abstract-text { text-indent: 2em; font-size: var(--fs-small); }
+  .keywords { text-indent: 0; font-size: var(--fs-small); }
+
+  .code-block { font-family: var(--ff-code); font-size: var(--fs-code); line-height: 1.35; background: var(--color-code-bg); border-left: 3px solid var(--color-border); padding-left: var(--spacing-codePadX); padding-right: var(--spacing-codePadX); margin-top: var(--spacing-none); margin-bottom: var(--spacing-none); text-indent: 0; white-space: pre-wrap; word-break: break-all; text-align: left; }
+  .code-first { padding-top: var(--spacing-codePadY); }
+  .code-last { padding-bottom: var(--spacing-codePadY); margin-bottom: var(--spacing-block); }
+  .figure-marker { text-align: center; text-indent: 0; margin-top: var(--spacing-block); margin-bottom: var(--spacing-none); font-size: var(--fs-small); }
+  .note { border-left: 3px solid var(--color-border); background: var(--color-code-bg); padding: var(--spacing-notePad); text-indent: 0; margin-bottom: var(--spacing-block); }
+
+  .three-line-table { border-collapse: collapse; width: 100%; margin-top: var(--spacing-none); margin-bottom: var(--spacing-block); }
+  .three-line-table thead tr:first-child { border-top: 1.5pt solid var(--color-text); }
+  .three-line-table thead tr:last-child { border-bottom: 0.75pt solid var(--color-text); }
+  .three-line-table tbody tr:last-child { border-bottom: 1.5pt solid var(--color-text); }
+  .three-line-table td, .three-line-table th { border-left: none; border-right: none; padding: var(--spacing-cellPad); text-align: left; vertical-align: top; font-size: var(--fs-small); }
+  .three-line-table th { font-family: var(--ff-heading); font-weight: bold; background: var(--color-th-bg); }
+
+  .references { margin-top: var(--spacing-section); }
+  .reference-list { padding-left: var(--spacing-listLeft); }
+  .reference-item { font-size: var(--fs-small); margin-bottom: var(--spacing-li); text-align: left; }
+
+</style>
+</head>
+<body>
+
+<section role="cover">
+<p class="cover-title">第 8 章 应用数据库</p>
+<p class="cover-subtitle">课程报告 · 教材第 8 章（8.1~8.7）</p>
+<p class="cover-meta">课程名称：软件构造</p>
+<p class="cover-meta">报告性质：课程报告 · 第 8 章（教材 8.1~8.7）</p>
+<p class="cover-meta">项目名称：AI 辅助课堂同伴互评工具（Java 桌面版）</p>
+<p class="cover-meta">姓名：________　学号：________　班级：________</p>
+<p class="cover-meta">评分方式：按章单独评分</p>
+<p class="cover-meta">日期：2026 年 12 月</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+<p class="toc-title">目　录</p>
+<ol class="toc-list">
+<li><a href="#section-1">摘要</a>
+</li>
+<li><a href="#section-2">8.1 本章知识地图</a>
+</li>
+<li><a href="#section-3">8.2 数据模型：8 张表与它们的关系</a>
+<ol>
+<li><a href="#section-4">8.2.1 六个设计取舍</a></li>
+</ol></li>
+<li><a href="#section-5">8.3 DDL：一份 SQL 跑两种数据库</a>
+</li>
+<li><a href="#section-6">8.4 SQL：四类语句与三个真实改动</a>
+<ol>
+<li><a href="#section-7">8.4.1 查询：从三表 join 到两表</a></li>
+<li><a href="#section-8">8.4.2 批量插入：分配互评的 120 条任务</a></li>
+<li><a href="#section-9">8.4.3 更新：重复提交转更新</a></li>
+<li><a href="#section-10">8.4.4 删除：显式级联</a></li>
+</ol></li>
+<li><a href="#section-11">8.5 JDBC 编程：连接抽象与模板方法</a>
+<ol>
+<li><a href="#section-12">8.5.1 连接：一个抽象，两种实现</a></li>
+<li><a href="#section-13">8.5.2 查询：模板方法把样板收进一处</a></li>
+<li><a href="#section-14">8.5.3 参数化：没有一处拼接 SQL</a></li>
+</ol></li>
+<li><a href="#section-15">8.6 事务：三处跨表写入与一个「改早了」的坑</a>
+<ol>
+<li><a href="#section-16">8.6.1 那个「改早了」的坑</a></li>
+</ol></li>
+<li><a href="#section-17">8.7 并发：唯一约束是最后一道防线</a>
+</li>
+<li><a href="#section-18">8.8 存储过程：为什么不用</a>
+</li>
+<li><a href="#section-19">8.9 查询优化：四个具体动作</a>
+</li>
+<li><a href="#section-20">8.10 测试数据库：内存 H2 的三点好处</a>
+</li>
+<li><a href="#section-21">8.11 达到的效果</a>
+</li>
+<li><a href="#section-22">8.12 深层思考</a>
+</li>
+<li><a href="#section-23">8.13 本章自评</a>
+</li>
+<li><a href="#section-24">8.14 与后续章节的衔接</a>
+</li>
+<li><a href="#section-25">参考文献</a>
+</li>
+</ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+<div class="abstract" aria-label="摘要">
+<h1 id="section-1">摘要</h1>
+<p class="abstract-text">本章对应教材第 8 章：数据库概述（关系数据库与数据模型）、SQL（CREATE / INSERT / DELETE / UPDATE / SELECT）、数据库的开发过程、编程操作数据库（连接与查询）、以及事务与并发、存储过程、查询优化、测试数据库等讨论。 项目的数据侧是 8 张表、6 个 DAO、13 个类、1 080 行代码。本章讲五件事：<strong>表怎么设计</strong>（ER 图、唯一约束、6 条取舍）、<strong>SQL 怎么写</strong>（DDL 与四类查询，含一个从三表 join 简化到两表的真实改动）、<strong>JDBC 怎么编程</strong>（连接抽象、模板方法、参数化）、<strong>事务边界在哪</strong>（三处跨表写入，以及「先改内存再写库」踩过的坑）、<strong>查询怎么优化</strong>（消除 N+1、批量 IN、冗余字段、索引策略）。 也如实交代三件没做的事：没有用存储过程、没有做并发压测、没有用 <code>EXPLAIN</code> 做执行计划分析——每条都给出理由与替代方案。 配套证据是双库实测：MySQL 8.4 与内置 H2（<code>MODE=MySQL</code>）共用同一份 DDL 与同一套 DAO，<code>dao.jdbc</code> 行覆盖率 85.2%。</p>
+<p class="keywords"><strong>关键词：</strong> 关系模型；ER 图；DDL；JDBC；事务；并发；唯一约束；N+1；查询优化；H2</p>
+</div>
+<h1 id="section-2">8.1 本章知识地图</h1>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>教材小节</th>
+<th>核心概念</th>
+<th>在本项目中的落点</th>
+<th>掌握程度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8.1.1 关系数据库</td>
+<td>表、行、列、键、关系</td>
+<td>8 张表，3 类唯一约束</td>
+<td>运用</td>
+</tr>
+<tr>
+<td>8.1.2 关系数据库的数据模型</td>
+<td>实体-关系、基数</td>
+<td>ER 图（图 8-1），1:N 与 1:0..1</td>
+<td>运用</td>
+</tr>
+<tr>
+<td>8.2.2 CREATE</td>
+<td>建表、约束、默认值</td>
+<td>一份 DDL 同时跑 MySQL 与 H2</td>
+<td>运用</td>
+</tr>
+<tr>
+<td>8.2.3~8.2.5 INSERT/UPDATE/DELETE</td>
+<td>增删改</td>
+<td>批量插入任务、级联删除、重复提交转更新</td>
+<td>运用</td>
+</tr>
+<tr>
+<td>8.2.6 SELECT</td>
+<td>连接、聚合、排序、<code>LIKE</code></td>
+<td>联表读模型、统计聚合、正则检索</td>
+<td>运用</td>
+</tr>
+<tr>
+<td>8.3 数据库的开发过程</td>
+<td>概念设计 → 逻辑设计 → 物理设计</td>
+<td>ER → 8 表 → 索引与类型选择</td>
+<td>运用</td>
+</tr>
+<tr>
+<td>8.4.1 连接数据库</td>
+<td>驱动、URL、连接池</td>
+<td><code>ConnectionProvider</code> 抽象 + 双库分流</td>
+<td>运用</td>
+</tr>
+<tr>
+<td>8.4.2 查询数据库</td>
+<td><code>Statement</code> / <code>ResultSet</code> / 映射</td>
+<td><code>AbstractJdbcDao</code> 的 <code>query/queryOne</code></td>
+<td>运用</td>
+</tr>
+<tr>
+<td>8.6.1 事务与并发</td>
+<td>ACID、隔离级别、锁</td>
+<td>三处跨表事务 + 唯一约束兜底</td>
+<td>运用</td>
+</tr>
+<tr>
+<td>8.6.2 使用存储过程</td>
+<td>把逻辑放进数据库</td>
+<td><strong>未使用</strong>，给出三条理由</td>
+<td>理解 + 取舍</td>
+</tr>
+<tr>
+<td>8.6.3 查询优化</td>
+<td>消除不必要循环、索引</td>
+<td>消除 N+1、批量 IN、冗余字段</td>
+<td>运用</td>
+</tr>
+<tr>
+<td>8.6.4 测试数据库</td>
+<td>测试用独立库</td>
+<td>内存 H2，每次测试重建</td>
+<td>运用</td>
+</tr>
+</tbody>
+</table>
+<h1 id="section-3">8.2 数据模型：8 张表与它们的关系</h1>
+<p class="figure-marker">[[FIG:img/fig-5-1-er.png::图 8-1 数据库 ER 图：8 张表及其关系]]</p>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>表</th>
+<th>角色</th>
+<th>关键约束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>app_user</code></td>
+<td>账号（教师/学生）</td>
+<td><code>username</code> UNIQUE</td>
+</tr>
+<tr>
+<td><code>course</code></td>
+<td>课程</td>
+<td><code>teacher_id</code> → <code>app_user.id</code></td>
+</tr>
+<tr>
+<td><code>assignment</code></td>
+<td>作业（含状态、计分方式、匿名开关、互评时段、作业文档）</td>
+<td><code>course_id</code>，<code>status</code></td>
+</tr>
+<tr>
+<td><code>rubric_item</code></td>
+<td>评分细则（维度、权重、区间、排序）</td>
+<td>同一作业内 <code>name</code> 唯一（服务层校验）</td>
+</tr>
+<tr>
+<td><code>submission</code></td>
+<td>提交（正文、时间、附件路径）</td>
+<td><code>UNIQUE(assignment_id, student_id)</code></td>
+</tr>
+<tr>
+<td><code>review_task</code></td>
+<td>互评任务（谁评谁、状态）</td>
+<td><code>UNIQUE(submission_id, reviewer_id)</code></td>
+</tr>
+<tr>
+<td><code>review</code></td>
+<td>互评结果（总分、评语）</td>
+<td><code>task_id</code> UNIQUE</td>
+</tr>
+<tr>
+<td><code>review_score</code></td>
+<td>逐维度得分</td>
+<td><code>review_id</code> + <code>rubric_item_id</code></td>
+</tr>
+</tbody>
+</table>
+<p>关系基数：<code>course 1—* assignment</code>、<code>assignment 1—* submission</code>、<code>submission 1—* review_task</code>、<code>review_task 1—0..1 review</code>、<code>review 1—* review_score</code>。<strong>「1—0..1」这个基数很关键</strong>：一条任务最多一份互评，但可以一份都没有（还没打分）。它决定了统计查询必须用 <code>LEFT JOIN</code> 而不是 <code>INNER JOIN</code>，否则「待互评」的提交会从列表里消失。</p>
+<h2 id="section-4">8.2.1 六个设计取舍</h2>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>取舍</th>
+<th>选择</th>
+<th>理由</th>
+<th>代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>唯一约束</td>
+<td>三处 <code>UNIQUE</code></td>
+<td>并发下的最终防线；服务层做友好提示，数据库做兜底</td>
+<td>违反时抛 <code>SQLIntegrityConstraintViolationException</code>，需翻译</td>
+</tr>
+<tr>
+<td>外键</td>
+<td><strong>不建</strong>，服务层显式级联</td>
+<td>MySQL 与 H2 的 <code>ON DELETE</code> 行为与报错文案不一致；删除顺序受约束影响</td>
+<td>脏数据不会被数据库拦住，靠服务层与日志</td>
+</tr>
+<tr>
+<td><code>review_score.item_name</code></td>
+<td>冗余维度名</td>
+<td>细则可能被改，历史评分要保留当时的名称</td>
+<td>反范式，需保证写入时同步</td>
+</tr>
+<tr>
+<td><code>review.submission_id</code> / <code>reviewer_id</code></td>
+<td>冗余两列</td>
+<td>统计按提交聚合、追溯按评审人查，省一次 join</td>
+<td>反范式，值确定后不再变</td>
+</tr>
+<tr>
+<td>分数类型</td>
+<td><code>DECIMAL(6,2)</code></td>
+<td>避免浮点误差影响「平均分并列」判断</td>
+<td>运算需转 <code>BigDecimal</code></td>
+</tr>
+<tr>
+<td>索引</td>
+<td>只靠唯一约束自带索引</td>
+<td>百级数据量，保持 DDL 简洁</td>
+<td>规模扩大后需补 <code>submission.assignment_id</code> 等普通索引</td>
+</tr>
+<tr>
+<td>附件存储</td>
+<td>数据库存相对路径，文件落 <code>data/attachments/</code></td>
+<td>BLOB 在 MySQL 与 H2 上的行为、备份方式都不同；路径能让两套库共用同一份 DDL，也便于直接查看提交物</td>
+<td>数据库与文件系统不再是一个整体，替换/删除必须由服务层显式清理</td>
+</tr>
+<tr>
+<td>新增列</td>
+<td>启动时探测并 <code>ALTER TABLE ADD COLUMN</code></td>
+<td><code>CREATE TABLE IF NOT EXISTS</code> 不给旧表补列；演示机上的 <code>data/peer_review.mv.db</code> 不能要求用户删库重来</td>
+<td>迁移逻辑要兼容 H2 与 MySQL 的表名大小写差异</td>
+</tr>
+</tbody>
+</table>
+<p>关于「不建外键」，我想补充一句：这不是「外键没用」，而是<strong>在这个部署形态下（双数据库 + 演示机免安装），外键的收益抵不过成本</strong>。级联删除改由 <code>AssignmentService.deleteCascade</code> 按「评分类 → 任务 → 提交 → 作业」顺序执行，并在日志留痕。代价写进文档，比假装没有代价更可靠。</p>
+<h1 id="section-5">8.3 DDL：一份 SQL 跑两种数据库</h1>
+<p>教材 8.2.2 节讲 <code>CREATE TABLE</code>。项目的 DDL 只用了一个很小的类型子集：<code>BIGINT / VARCHAR / TEXT / TIMESTAMP / DECIMAL / BOOLEAN</code> + <code>AUTO_INCREMENT</code>，因此 MySQL 与 H2（<code>MODE=MySQL;DATABASE_TO_LOWER=TRUE</code>）可以共用同一份建表语句。</p>
+<p>有一件事教材没讲、但真实升级一定会遇到：<strong>建表语句是 <code>CREATE TABLE IF NOT EXISTS</code>，它不会给已经存在的表补列</strong>。 互评时段与附件这两个功能是后加的，如果只改建表语句，演示机上那份旧的 <code>data/peer_review.mv.db</code> 就会在启动时报「列不存在」。 所以 <code>Database.initialize</code> 在跑完 DDL 之后还会调用 <code>migrateColumns</code>：先用 <code>DatabaseMetaData.getColumns</code> 探列 （H2 与 MySQL 对表名大小写的规则不同，两种写法各探一次），缺哪列就补哪列。 这样「新增字段」的成本从「让用户删库」变成「重启一次」，也让 MySQL 与内置库的升级路径完全一致。</p>
+<pre class="code-block">CREATE TABLE IF NOT EXISTS review (
+    id            BIGINT PRIMARY KEY AUTO_INCREMENT,
+    task_id       BIGINT NOT NULL,
+    submission_id BIGINT NOT NULL,
+    reviewer_id   BIGINT NOT NULL,
+    total_score   DECIMAL(6,2) NOT NULL,
+    comment       VARCHAR(2000) NOT NULL,
+    created_at    TIMESTAMP NOT NULL,
+    CONSTRAINT uk_review_task UNIQUE (task_id)
+);
+
+CREATE TABLE IF NOT EXISTS review_score (
+    id             BIGINT PRIMARY KEY AUTO_INCREMENT,
+    review_id      BIGINT NOT NULL,
+    rubric_item_id BIGINT NOT NULL,
+    item_name      VARCHAR(64) NOT NULL,
+    score          DECIMAL(6,2) NOT NULL
+);</pre>
+<p>三处细节：① <code>IF NOT EXISTS</code> 让首次启动可以自动建表（配合自动建库，验收机不需要手工执行任何 SQL）；② 类型用小写也兼容（H2 的 <code>DATABASE_TO_LOWER=TRUE</code> 让标识符统一小写）；③ 不写 <code>ENGINE=InnoDB</code> 这类 MySQL 专有子句——一旦写了，H2 就过不去。</p>
+<p><strong>「一套 DDL 跑两种库」不是运气，是持续约束的结果</strong>：每次想加索引、加 <code>COMMENT</code>、加 <code>ON UPDATE CURRENT_TIMESTAMP</code>，都要先问一句「H2 支持吗」。这也是第 2 章「可移植性」这条非功能需求的真实成本。</p>
+<h1 id="section-6">8.4 SQL：四类语句与三个真实改动</h1>
+<h2 id="section-7">8.4.1 查询：从三表 join 到两表</h2>
+<p>统计页最初要显示「每份提交的评审份数、平均分、最高分、最低分」。第一版 SQL 是：</p>
+<pre class="code-block">SELECT s.id, u.display_name, COUNT(r.id), AVG(r.total_score) ...
+FROM submission s
+JOIN app_user u ON u.id = s.student_id
+LEFT JOIN review_task t ON t.submission_id = s.id
+LEFT JOIN review r ON r.task_id = t.id
+GROUP BY s.id, u.display_name</pre>
+<p>写完后发现 <code>review_task</code> 这个 join <strong>没有任何过滤作用</strong>，只是为了「从任务走到评审」。而 <code>review</code> 表里已经冗余了 <code>submission_id</code>，于是改成两表：</p>
+<pre class="code-block">SELECT s.id, u.display_name, a.title,
+       COUNT(r.id) AS review_count,
+       AVG(r.total_score) AS avg_score,
+       MAX(r.total_score) AS max_score,
+       MIN(r.total_score) AS min_score
+FROM submission s
+JOIN app_user u ON u.id = s.student_id
+JOIN assignment a ON a.id = s.assignment_id
+LEFT JOIN review r ON r.submission_id = s.id
+GROUP BY s.id, u.display_name, a.title
+ORDER BY avg_score DESC</pre>
+<p><code>LEFT JOIN</code> 保住了「还没人评」的提交（<code>review_count = 0</code>、<code>avg_score = NULL</code>），界面据此显示「待互评」而不是 0.00。<strong>这条 SQL 让我理解了「规范化是为了消除更新异常，而不是为了消灭冗余」</strong>：<code>review.submission_id</code> 一旦写入就不会再变，冗余带来的更新异常风险几乎为零，而查询收益是实实在在的。</p>
+<h2 id="section-8">8.4.2 批量插入：分配互评的 120 条任务</h2>
+<p>一次分配可能生成「提交数 × N」条任务（4 份 × 2 = 8 条，大班可能上百条）。逐条 <code>INSERT</code> 会有上百次往返，改为批量：</p>
+<pre class="code-block">@Override
+public int insertBatch(List&lt;ReviewTask&gt; tasks) {
+    return executeBatch("INSERT INTO review_task " +
+            "(assignment_id, submission_id, reviewer_id, status, created_at) " +
+            "VALUES (?, ?, ?, ?, ?)",
+            tasks,
+            (ps, t) -&gt; {
+                ps.setLong(1, t.getAssignmentId());
+                ps.setLong(2, t.getSubmissionId());
+                ps.setLong(3, t.getReviewerId());
+                ps.setString(4, t.getStatus().name());
+                ps.setTimestamp(5, Timestamp.valueOf(t.getCreatedAt()));
+            });
+}</pre>
+<p><code>executeBatch</code> 在 <code>AbstractJdbcDao</code> 里统一处理「关自动提交 → 逐条 <code>addBatch</code> → <code>executeBatch</code> → 提交 / 异常回滚」。子类只写 SQL 与绑定逻辑。</p>
+<h2 id="section-9">8.4.3 更新：重复提交转更新</h2>
+<p>「一人一份」由 <code>UNIQUE(assignment_id, student_id)</code> 保证。学生的第二次提交不新增行，而是更新正文与 <code>updated_at</code>：</p>
+<pre class="code-block">INSERT INTO submission (assignment_id, student_id, content, submitted_at, updated_at)
+VALUES (?, ?, ?, ?, ?)
+ON DUPLICATE KEY UPDATE content = VALUES(content), updated_at = VALUES(updated_at)</pre>
+<p><code>ON DUPLICATE KEY UPDATE</code> 在 H2 的 MySQL 兼容模式下也支持——这是「最小类型子集」之外的一条方言兼容点，我在实现时专门验证过。</p>
+<h2 id="section-10">8.4.4 删除：显式级联</h2>
+<p>删除作业要清理「评分类 → 任务 → 提交 → 作业」四层。顺序不能反：先删父表会被唯一约束和查询逻辑一起拖住。级联删除放在服务层的一个事务里：</p>
+<pre class="code-block">public void deleteCascade(long assignmentId) {
+    inTransaction(conn -&gt; {
+        reviewDao.deleteByAssignment(assignmentId);       // review_score 由 review 级联删除语句带走
+        reviewTaskDao.deleteByAssignment(assignmentId);
+        submissionDao.deleteByAssignment(assignmentId);
+        assignmentDao.delete(assignmentId);
+    });
+    log.info("级联删除作业 {}：评分类 / 任务 / 提交 / 作业", assignmentId);
+}</pre>
+<h1 id="section-11">8.5 JDBC 编程：连接抽象与模板方法</h1>
+<h2 id="section-12">8.5.1 连接：一个抽象，两种实现</h2>
+<pre class="code-block">public interface ConnectionProvider extends AutoCloseable {
+    Connection getConnection() throws SQLException;
+    String describe();          // 用于日志与错误提示
+}</pre>
+<p>两个实现：<code>DriverManagerConnectionProvider</code>（MySQL，带五类错误诊断）与 <code>EmbeddedConnectionProvider</code>（H2 文件库，首次启动建表并灌种子数据）。<code>AppContext</code> 按 <code>db.type</code> 选择，<strong>上层完全不知道用的是哪个库</strong>。</p>
+<p>这也解释了一个设计问题的修复：最初的 <code>Main.connect</code> 无条件先连 MySQL，导致 <code>db.type=embedded</code> 形同虚设——配置写了 embedded，启动还是要等一次 MySQL 超时。修成按 <code>db.type</code> 分流后，无 MySQL 的机器启动只需 1 秒。</p>
+<h2 id="section-13">8.5.2 查询：模板方法把样板收进一处</h2>
+<pre class="code-block">protected &lt;T&gt; List&lt;T&gt; query(String sql, Binder binder, RowMapper&lt;T&gt; mapper) {
+    try (Connection c = connections.getConnection();
+         PreparedStatement ps = c.prepareStatement(sql)) {
+        binder.bind(ps);
+        try (ResultSet rs = ps.executeQuery()) {
+            List&lt;T&gt; rows = new ArrayList&lt;&gt;();
+            while (rs.next()) {
+                rows.add(mapper.map(rs));
+            }
+            return rows;
+        }
+    } catch (SQLException e) {
+        throw new DataAccessException("查询失败：" + sql, e);
+    }
+}</pre>
+<p class="figure-marker">[[FIG:img/fig-4-3-dao-layer.png::图 8-2 数据访问层类图：接口、抽象模板与六个 JDBC 实现]]</p>
+<p>模板方法带来的不只是「少写代码」。重构前 40 多个方法各写一遍 try-with-resources，就有 40 多次「忘了关、包错异常、吞异常」的机会；重构后这些只剩一份实现，<strong>从「靠自觉」变成「不可能写错」</strong>。<code>dao.jdbc</code> 的行覆盖率 85.2%，也主要来自这些被集成测试反复走到的模板路径。</p>
+<h2 id="section-14">8.5.3 参数化：没有一处拼接 SQL</h2>
+<p>所有 SQL 都用 <code>PreparedStatement</code> 绑定参数。唯一需要拼接的是「按条件动态拼 <code>WHERE</code>」，而这一层已经改成第 4 章的表驱动过滤器（<code>EnumMap&lt;Key, Predicate&lt;T&gt;&gt;</code>）——<strong>过滤在内存里做，SQL 只负责取数</strong>。</p>
+<p>代价要说清：内存过滤意味着「先全量取回再筛」，百级数据没问题，十万级就不合适。如果将来数据量上来，应改成动态 SQL + 参数绑定（仍然参数化，只是 <code>WHERE</code> 子句按条件拼），而不是继续内存过滤。这是一条明确的演进路径，不是「以后再说」。</p>
+<h1 id="section-15">8.6 事务：三处跨表写入与一个「改早了」的坑</h1>
+<p>教材 8.6.1 节讲事务与并发。项目里有三处必须原子的操作：</p>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>场景</th>
+<th>涉及的表</th>
+<th>失败后果</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>保存作业 + 细则</td>
+<td><code>assignment</code>、<code>rubric_item</code></td>
+<td>作业没有细则，学生无法被打分</td>
+<td>同事务；细则「先删后插」保持顺序</td>
+</tr>
+<tr>
+<td>分配互评 + 状态迁移</td>
+<td><code>review_task</code>、<code>assignment</code></td>
+<td>任务已生成但状态仍是「开放提交」</td>
+<td>同事务；迁移在写入成功后执行</td>
+</tr>
+<tr>
+<td>提交互评</td>
+<td><code>review</code>、<code>review_score</code>、<code>review_task</code></td>
+<td>有总分没有维度分，统计与明细对不上</td>
+<td>同事务；<code>updateTaskStatus</code> 一并提交</td>
+</tr>
+</tbody>
+</table>
+<pre class="code-block">public ReviewRow submit(User reviewer, long taskId, Map&lt;Long, Double&gt; scores, String comment) {
+    ReviewTask task = requireTask(taskId, reviewer);       // ① 归属与状态校验
+    List&lt;RubricItem&gt; items = rubricDao.findByAssignment(task.getAssignmentId());
+    validateScores(items, scores);                          // ② 区间与完整性
+    double total = calculator.calculate(items, scores);      // ③ 唯一计算点
+    return reviewDao.insertWithScores(task, total, comment, scores);  // ④ 同事务两表 + 任务状态
+}</pre>
+<h2 id="section-16">8.6.1 那个「改早了」的坑</h2>
+<p>分配互评时，作业状态要从「开放提交」迁到「互评中」。初版实现是这样：</p>
+<pre class="code-block">assignment.setStatus(ALLOCATED);          // 先改内存对象
+assignmentDao.update(assignment);         // 再写库
+reviewTaskDao.insertBatch(tasks);         // 任务批量写入</pre>
+<p>如果 <code>insertBatch</code> 失败，内存里的 <code>assignment</code> 已经是 <code>ALLOCATED</code>，但库里还是 <code>PUBLISHED</code>，界面刷新时就会显示「互评中」而实际没有任务。定位方式是给 <code>status</code> 字段设观察点，抓到「迁移发生在写库之前」。</p>
+<p>修复是把顺序倒过来，并把三件事放进同一个事务：写任务 → 更新状态 → 提交；任何一步失败都回滚。<strong>事务边界不只是「数据库的事」，它同时约束了内存对象的状态更新时机。</strong></p>
+<h1 id="section-17">8.7 并发：唯一约束是最后一道防线</h1>
+<p>项目面向课堂小班（≤60 人），不是高并发系统。但并发问题在小规模也会出现：两个学生同时提交同一份互评、两个教师同时分配。</p>
+<p>处理方式是「服务层友好提示 + 数据库唯一约束兜底」：</p>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>冲突</th>
+<th>服务层检查</th>
+<th>数据库兜底</th>
+<th>用户看到</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>重复提交作业</td>
+<td>查已有记录 → 转更新</td>
+<td><code>UNIQUE(assignment_id, student_id)</code></td>
+<td>「已更新你的提交」</td>
+</tr>
+<tr>
+<td>重复分配</td>
+<td>检出既有任务 → 询问覆盖/追加</td>
+<td><code>UNIQUE(submission_id, reviewer_id)</code></td>
+<td>「已存在 N 条任务，是否覆盖？」</td>
+</tr>
+<tr>
+<td>重复提交互评</td>
+<td>任务状态必须为待办</td>
+<td><code>UNIQUE(task_id)</code></td>
+<td>「该任务已完成」</td>
+</tr>
+</tbody>
+</table>
+<p>数据库抛出的 <code>SQLState 23000</code> 由 <code>DataAccessException</code> 统一翻译成中文提示。<strong>两层保护看着冗余，但并发场景下只有数据库那一层是真正可靠的</strong>——服务层检查与写入之间存在时间窗口，唯一约束没有。</p>
+<p>未做的部分：没有做并发压测，也没有调整隔离级别（用默认的 <code>READ_COMMITTED</code>）。这条写进了已知限制——<strong>「没验证」和「验证过没问题」是两件事。</strong></p>
+<h1 id="section-18">8.8 存储过程：为什么不用</h1>
+<p>教材 8.6.2 节介绍存储过程。项目<strong>没有使用</strong>，理由有三条：</p>
+<ol>
+<li><strong>可移植性</strong>。项目要同时跑 MySQL 与 H2。存储过程的语法（<code>DELIMITER</code>、<code>BEGIN...END</code>、变量声明）两家差异大，一旦使用，「一套 DDL 跑两种库」立刻破产。</li>
+<li><strong>调试成本</strong>。存储过程的调试要靠数据库客户端打日志、查错误码，无法用 JUnit 断言，也无法单步。项目里所有业务规则都在 Java 侧，能直接被 <code>ScoreCalculatorTest</code> 覆盖。</li>
+<li><strong>逻辑分散</strong>。计分、校验、状态迁移已经在服务层集中；把一部分搬进数据库，会让「一条业务规则在哪」变成需要查两个地方的问题。</li>
+</ol>
+<p>这并不是说存储过程没用。如果项目是「单一 MySQL + 大批量数据处理」，把统计聚合写成存储过程可以减少网络往返。<strong>技术选型要看约束，不是看先进程度。</strong></p>
+<h1 id="section-19">8.9 查询优化：四个具体动作</h1>
+<p>教材 8.6.3 节讲「消除不必要的循环」。项目做了四件事：</p>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>动作</th>
+<th>问题</th>
+<th>做法</th>
+<th>效果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>消除 N+1</td>
+<td>列表页每行再查用户、课程、作业</td>
+<td>一次联表产出 <code>SubmissionRow</code></td>
+<td>查询数从 1+3N 降到 1</td>
+</tr>
+<tr>
+<td>去无意义 join</td>
+<td>统计 SQL 三表 join，中间表无过滤作用</td>
+<td>利用 <code>review.submission_id</code> 冗余，改成两表</td>
+<td>SQL 更短，执行计划更简单</td>
+</tr>
+<tr>
+<td>批量 IN</td>
+<td>按作业查细则/任务逐条查</td>
+<td><code>WHERE assignment_id IN (?)</code> 一次取回</td>
+<td>往返次数从 N 降到 1</td>
+</tr>
+<tr>
+<td>索引</td>
+<td>唯一约束自带索引够用</td>
+<td>不额外建索引，DDL 保持简洁</td>
+<td>百级数据下无感知</td>
+</tr>
+</tbody>
+</table>
+<p class="figure-marker">[[FIG:img/04-teacher-stats.png::图 8-3 统计页：评审份数、平均/最高/最低分与排序]]</p>
+<p>一个诚实的空白：<strong>没有用 <code>EXPLAIN</code> 分析执行计划。</strong> 百级数据量下，MySQL 与 H2 的执行计划都极简（全表扫描 + 排序），分析的价值不大。但如果数据量上来，第一步就该是 <code>EXPLAIN</code> 看是否走索引，而不是凭感觉加索引。这条写进「改进方向」。</p>
+<h1 id="section-20">8.10 测试数据库：内存 H2 的三点好处</h1>
+<p>教材 8.6.4 节讲测试数据库。项目用 <code>jdbc:h2:mem:testdb;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1</code>：</p>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>好处</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>快</td>
+<td>建表 + 灌数据 + 跑 8 个集成用例，总共百毫秒级</td>
+</tr>
+<tr>
+<td>独立</td>
+<td>每次测试新建库，用例之间不互相污染；不需要清库脚本</td>
+</tr>
+<tr>
+<td>真</td>
+<td>走真实 JDBC、真实 SQL、真实事务——不是 Mock 出来的「假数据库」</td>
+</tr>
+</tbody>
+</table>
+<p>配合 <code>@BeforeEach</code> 重建 schema，每个用例都从「干净的 8 张表」开始。这让集成测试可以放心地做「删除 → 再查」这类破坏性操作，不用担心影响别的用例。</p>
+<p><strong>为什么不用 Mock 的 DAO 做集成测试？</strong> 因为集成测试要验证的正是「SQL 写对了没有、事务边界对不对」；把 DAO 换成 Mock，等于把要测的东西替换掉了。单元测试用内存 DAO，集成测试用内存数据库，两者分工不同。</p>
+<h1 id="section-21">8.11 达到的效果</h1>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>效果</th>
+<th>证据</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>表结构覆盖全部业务</td>
+<td>ER 图 + 8 张表明细</td>
+<td>8 表，3 类唯一约束</td>
+</tr>
+<tr>
+<td>一套 DDL 跑两种库</td>
+<td>MySQL 8.4 与 H2 各跑完整流程</td>
+<td>0 处方言分支 SQL</td>
+</tr>
+<tr>
+<td>数据访问可测</td>
+<td><code>dao.jdbc</code> 覆盖率</td>
+<td>85.2%（行）/ 61.8%（分支）</td>
+</tr>
+<tr>
+<td>跨表写入原子</td>
+<td>三处事务</td>
+<td>集成测试覆盖中途失败回滚</td>
+</tr>
+<tr>
+<td>列表无 N+1</td>
+<td>联表读模型</td>
+<td>查询数 1+3N → 1</td>
+</tr>
+<tr>
+<td>导出可用</td>
+<td>CSV（UTF-8 BOM）</td>
+<td>Excel 直接打开不乱码</td>
+</tr>
+<tr>
+<td>连接故障可诊断</td>
+<td>五类错误分诊</td>
+<td>1045 / 1049 / 1044·1142 / 08S01 / 公钥检索</td>
+</tr>
+</tbody>
+</table>
+<h1 id="section-22">8.12 深层思考</h1>
+<p>第一个体会：<strong>规范化的边界是「更新异常」，不是「冗余数量」。</strong> 我最初严格按三范式设计，<code>review</code> 表不存 <code>submission_id</code>，结果统计 SQL 每次都要 join 一张没有过滤作用的表。加上冗余后 SQL 从三表变两表，可读性明显提升。关键在于判断「这个冗余值会不会变」——<code>review</code> 与 <code>submission</code> 的关系一旦写入就不会变，更新异常风险几乎为零。<strong>范式是工具，不是教条；判断标准是「这列会不会被改」。</strong></p>
+<p>第二个体会关于外键。课本强调外键保证参照完整性，我在项目里却选择不建。原因不是外键没用，而是部署形态（双库 + 免安装演示）让外键的收益抵不过成本：两家数据库的 <code>ON DELETE</code> 行为不一致，级联时序难观测。但我把代价写清楚了，并给了替代方案（服务层级联 + 日志 + 唯一约束）。<strong>工程决策很少是「对与错」，更多是「在这个约束下哪个代价可接受」。</strong></p>
+<p>第三个体会是事务与内存状态的关系。我一直以为事务是「数据库层的事」，直到「先改内存再写库」导致界面显示错误状态。事务边界其实定义了「什么时候可以认为操作成功」，内存对象的更新必须放在这个边界之后。<strong>一行 <code>setStatus</code> 的位置，就是一个事务设计问题。</strong></p>
+<p>第四个体会是「不做什么」的价值。不用存储过程、不做并发压测、不做执行计划分析——这三条都写进了局限。写的时候会觉得「少做了事」，但它们恰恰定义了这份软件的可信边界：<strong>在课堂小班、百级数据、单机部署的条件下可用；换成高并发或大数据量，需要重新设计。</strong> 说清适用条件，比声称「什么都能干」更负责。</p>
+<h1 id="section-23">8.13 本章自评</h1>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>评分点</th>
+<th>自评</th>
+<th>依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数据模型设计</td>
+<td>好</td>
+<td>ER 图 + 8 表 + 基数说明（含 1—0..1 的影响）</td>
+</tr>
+<tr>
+<td>约束设计</td>
+<td>好</td>
+<td>三类唯一约束 + 服务层提示 + 冲突表</td>
+</tr>
+<tr>
+<td>SQL 能力</td>
+<td>好</td>
+<td>DDL、联表聚合、批量插入、upsert、级联删除</td>
+</tr>
+<tr>
+<td>JDBC 编程</td>
+<td>好</td>
+<td>连接抽象 + 模板方法 + 全参数化</td>
+</tr>
+<tr>
+<td>事务</td>
+<td>好</td>
+<td>三处跨表事务 + 「改早了」的坑与修复</td>
+</tr>
+<tr>
+<td>并发</td>
+<td>一般</td>
+<td>唯一约束兜底 + 错误翻译；无压测、未调隔离级别</td>
+</tr>
+<tr>
+<td>查询优化</td>
+<td>较好</td>
+<td>四个动作 + N+1 实测；无 <code>EXPLAIN</code></td>
+</tr>
+<tr>
+<td>存储过程</td>
+<td>好（取舍）</td>
+<td>三条不用它的理由</td>
+</tr>
+<tr>
+<td>测试数据库</td>
+<td>好</td>
+<td>内存 H2 + 每例重建 + 与 Mock 的分工</td>
+</tr>
+<tr>
+<td>不足</td>
+<td>—</td>
+<td>无大数据量性能测试；无分页查询；索引策略未随规模演进</td>
+</tr>
+</tbody>
+</table>
+<h1 id="section-24">8.14 与后续章节的衔接</h1>
+<p>本章讲完数据侧。第 9 章把本章的模板方法、工厂、读模型放进「复用与设计模式」的整体框架；第 4 章的表驱动过滤器与本章的「内存过滤」形成呼应（数据量上来后要改成动态 SQL）；AI 模块（见《项目设计文档》第 10 章）与数据库完全解耦，正是「可删除性」的检验场。</p>
+<div class="references" aria-label="参考文献">
+<h1 id="section-25">参考文献</h1>
+<ol class="reference-list">
+<li class="reference-item">本课程教材. 第 8 章 应用数据库（8.1~8.7）.</li>
+<li class="reference-item">Oracle. MySQL 8.0 Reference Manual[EB/OL]. https://dev.mysql.com/doc/refman/8.0/en/, 2024.</li>
+<li class="reference-item">Oracle. JDBC API Specification[EB/OL]. https://docs.oracle.com/javase/8/docs/technotes/guides/jdbc/, 2020.</li>
+<li class="reference-item">H2 Database Engine. H2 Documentation — MySQL Compatibility Mode[EB/OL]. https://h2database.com/html/features.html, 2024.</li>
+</ol>
+</div>
+</section>
+
+</body>
+</html>

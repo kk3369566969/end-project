@@ -181,8 +181,7 @@ STERE = "<<interface>>"
 # ============================ 图 2-1 用例图 ============================
 def fig_usecase():
     p = Pen(1800, 1120)
-    p.text(40, 22, "图 2-1  系统用例图：教师与学生两类参与者", 26, fill=ACCENT)
-
+    # 图内不再写图号（同一张图会被多个文档复用，图号由图注给出）
     def actor(x, y, name):
         p.d.ellipse([x, y, x + 46, y + 46], outline=LINE, width=2, fill="white")
         p.d.line([x + 23, y + 46, x + 23, y + 100], fill=LINE, width=2)
@@ -292,8 +291,7 @@ def fig_core_classes():
 # ============================ 图 4-2 策略族类图 ============================
 def fig_strategies():
     p = Pen(1900, 1240)
-    p.text(40, 22, "图 4-2  策略族类图：计分 / 分配 / AI 参考意见（三者形状一致，可整体替换）", 25, fill=ACCENT)
-
+    # 图内不再写图号（同一张图会被多个文档复用，图号由图注给出）
     # 计分
     p.band(30, 76, 600, 470, "计分策略族", "ReviewService 通过 ScoreCalculators.of(mode) 获取")
     p.uml(180, 190, 300, "ScoreCalculator", STERE,
@@ -346,7 +344,7 @@ def fig_strategies():
 # ============================ 图 4-3 数据访问层类图 ============================
 def fig_dao_layer():
     p = Pen(1800, 830)
-    p.text(40, 22, "图 4-3  数据访问层类图：接口 — 抽象模板 — 六个 JDBC 实现", 25, fill=ACCENT)
+    # 图内不再写图号（同一张图会被多个文档复用，图号由图注给出）
     base = p.uml(620, 100, 470, "AbstractJdbcDao", "抽象模板",
                  fields=["# provider : ConnectionProvider"],
                  methods=["# query(sql, mapper, params)",
@@ -386,7 +384,7 @@ def fig_dao_layer():
 # ============================ 图 4-4 顺序图 ============================
 def fig_sequence():
     p = Pen(1790, 1420)
-    p.text(40, 22, "图 4-4  顺序图：学生提交一次互评（第 5~7 步为 AI 旁路）", 25, fill=ACCENT)
+    # 图内不再写图号（同一张图会被多个文档复用，图号由图注给出）
     lanes = [("学生", 130), ("ReviewDialog", 400), ("ReviewService", 720),
              ("ScoreCalculator", 990), ("ReviewDao", 1250), ("AiAssist", 1450)]
     xmap = dict(lanes)
@@ -444,7 +442,7 @@ def fig_sequence():
 # ============================ 图 4-5 状态图 ============================
 def fig_state():
     p = Pen(1700, 780)
-    p.text(40, 22, "图 4-5  状态图：作业（Assignment）状态机", 25, fill=ACCENT)
+    # 图内不再写图号（同一张图会被多个文档复用，图号由图注给出）
     p.d.ellipse([60, 300, 100, 340], fill=LINE)
     nodes = [("草稿", "DRAFT", 190), ("开放提交", "PUBLISHED", 550),
              ("互评中", "ALLOCATED", 950), ("已结束", "CLOSED", 1350)]
@@ -503,8 +501,7 @@ def fig_state():
 # ============================ 图 5-1 ER 图 ============================
 def fig_er():
     p = Pen(2000, 1460)
-    p.text(40, 22, "图 5-1  数据库 ER 图：8 张表及其关系（未建外键，由服务层显式级联）", 25, fill=ACCENT)
-
+    # 图内不再写图号（同一张图会被多个文档复用，图号由图注给出）
     user = p.entity(50, 100, "app_user", [
         "* id  BIGINT PK", "username  VARCHAR(64) UQ", "password_hash  VARCHAR(128)",
         "display_name  VARCHAR(64)", "role  VARCHAR(16)", "created_at  TIMESTAMP"], width=350)

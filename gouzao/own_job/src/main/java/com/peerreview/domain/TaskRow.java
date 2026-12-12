@@ -17,6 +17,8 @@ public record TaskRow(
         long authorId,
         String authorName,
         String content,
+        String attachmentPath,
+        String attachmentName,
         TaskStatus status,
         boolean anonymous,
         LocalDateTime completedAt,
@@ -24,6 +26,18 @@ public record TaskRow(
 
     public String authorLabel() {
         return anonymous ? "匿名同学" : authorName;
+    }
+
+    /** 被评作业是否附带了文档。 */
+    public boolean hasAttachment() {
+        return attachmentPath != null && !attachmentPath.isBlank();
+    }
+
+    public String attachmentLabel() {
+        if (!hasAttachment()) {
+            return "—";
+        }
+        return attachmentName == null || attachmentName.isBlank() ? "附件" : attachmentName;
     }
 
     public boolean isCompleted() {

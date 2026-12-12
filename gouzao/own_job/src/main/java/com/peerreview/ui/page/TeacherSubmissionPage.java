@@ -55,6 +55,8 @@ public final class TeacherSubmissionPage implements Page {
     private final JLabel previewTitle = Ui.h2("作业内容");
     private final JLabel previewMeta = Ui.muted("在左侧列表中选择一条提交查看正文");
     private final JPanel tableContainer = new JPanel(new BorderLayout());
+    private final FlatButton openAttachmentButton = Ui.ghost("打开附件").compact();
+    private String selectedAttachmentPath;
 
     private boolean loadingFilters;
 
@@ -70,6 +72,7 @@ public final class TeacherSubmissionPage implements Page {
                         row -> com.peerreview.common.Dates.format(row.submittedAt())),
                 new SimpleTableModel.Column<>("字数", 70,
                         row -> String.valueOf(Text.countVisibleChars(row.content()))),
+                new SimpleTableModel.Column<>("附件", 130, SubmissionRow::attachmentLabel),
                 new SimpleTableModel.Column<>("内容摘要", 320,
                         row -> Text.ellipsis(row.content(), 60))));
         table = Ui.table(model);
@@ -146,6 +149,8 @@ public final class TeacherSubmissionPage implements Page {
         header.add(previewTitle);
         header.add(previewMeta);
         header.add(Ui.stretch());
+        openAttachmentButton.setEnabled(false);
+        header.add(openAttachmentButton);
 
         JScrollPane scroll = Ui.scroll(preview);
         scroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
@@ -170,6 +175,16 @@ public final class TeacherSubmissionPage implements Page {
         });
         keywordField.addActionListener(event -> reload());
         table.getSelectionModel().addListSelectionListener(this::onRowSelected);
+        openAttachmentButton.addActionListener(event -> {
+            if (selectedAttachmentPath == null) {
+                return;
+            }
+            try {
+                com.peerreview.common.FileStore.open(selectedAttachmentPath);
+            } catch (RuntimeException ex) {
+                Dialogs.error(view, ex);
+            }
+        });
     }
 
     @Override
@@ -297,12 +312,19 @@ public final class TeacherSubmissionPage implements Page {
                 + (selected.isEdited() ? " · 已于 " + com.peerreview.common.Dates.format(selected.updatedAt()) + " 修改" : ""));
         preview.setText(selected.content());
         preview.setCaretPosition(0);
+        selectedAttachmentPath = selected.hasAttachment() ? selected.attachmentPath() : null;
+        openAttachmentButton.setEnabled(selectedAttachmentPath != null);
+        openAttachmentButton.setToolTipText(selectedAttachmentPath == null ? null
+                : "打开 " + selected.attachmentLabel());
     }
 
     private void clearPreview() {
         previewTitle.setText("作业内容");
         previewMeta.setText("在左侧列表中选择一条提交查看正文");
         preview.setText("");
+        selectedAttachmentPath = null;
+        openAttachmentButton.setEnabled(false);
+        openAttachmentButton.setToolTipText(null);
     }
 
     // ———————————————————— Page ————————————————————

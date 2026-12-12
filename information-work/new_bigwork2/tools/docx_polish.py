@@ -10,8 +10,8 @@ from docx.oxml.ns import qn
 from docx.shared import Pt
 
 TOC_SPEC = {
-    "toc1": (9.5, 11.2, 2.0, 0.0),
-    "toc2": (9.0, 10.3, 0.0, 0.0),
+    "toc1": (9.5, 10.6, 1.2, 0.0),
+    "toc2": (8.9, 9.2, 0.0, 0.0),
 }
 
 
@@ -35,6 +35,22 @@ def polish(path):
             pf.space_after = Pt(after)
             style.font.size = Pt(size)
             touched_styles.append(style.name)
+
+    # 1b) 目录末尾的空白段与分节符段落压成极小高度。
+    # 目录恰好填满一页时，分节符所在段落会被挤到下一页，产生一整页空白。
+    tiny = 0
+    for p in doc.paragraphs:
+        if p.text.strip():
+            continue
+        name = (p.style.name if p.style is not None else "").lower()
+        pPr = p._p.pPr
+        is_sect = pPr is not None and pPr.find(qn("w:sectPr")) is not None
+        if name.startswith("toc") or is_sect:
+            pf = p.paragraph_format
+            pf.space_before = Pt(0)
+            pf.space_after = Pt(0)
+            pf.line_spacing = Pt(1)
+            tiny += 1
 
     # 2) 图片段落与后续题注保持同页
     img_count = 0
@@ -77,9 +93,37 @@ def polish(path):
             appendix_breaks += 1
 
     doc.save(path)
-    return touched_styles, img_count, no_split, appendix_breaks, keep_next
+    return touched_styles, img_count, no_split, appendix_breaks, keep_next, tiny
+
+
+def squash_toc_tail(path):
+    """把目录末尾的空段（更新目录后由 Word 生成）压成 1pt，避免挤出空白页。
+
+    须在 Word 更新过目录之后再执行：目录字段生成前该段落并不存在。
+    """
+    doc = Document(path)
+    ps = doc.paragraphs
+    idx = [i for i, p in enumerate(ps) if p.style and p.style.name.lower().startswith("toc")]
+    if not idx:
+        print("no toc")
+        return 0
+    n = 0
+    for p in ps[idx[-1] + 1: idx[-1] + 4]:
+        if p.text.strip():
+            break
+        pf = p.paragraph_format
+        pf.space_before = Pt(0)
+        pf.space_after = Pt(0)
+        pf.line_spacing = Pt(1)
+        n += 1
+    doc.save(path)
+    print(f"tail squashed: {n}")
+    return n
 
 
 if __name__ == "__main__":
-    styles, imgs, rows, apx, kn = polish(sys.argv[1])
-    print(f"toc styles: {styles} | images locked: {imgs} | rows cantSplit: {rows} | appendix breaks: {apx} | keepNext: {kn}")
+    if "--tail" in sys.argv:
+        squash_toc_tail(sys.argv[1])
+    else:
+        styles, imgs, rows, apx, kn, tiny = polish(sys.argv[1])
+        print(f"toc styles: {styles} | tiny: {tiny} | images locked: {imgs} | rows cantSplit: {rows} | appendix breaks: {apx} | keepNext: {kn}")

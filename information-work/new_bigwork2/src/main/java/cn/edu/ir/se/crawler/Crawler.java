@@ -277,7 +277,14 @@ public final class Crawler {
     }
 
     private boolean blockedExtension(String url) {
-        String path = URI.create(url).getPath();
+        URI uri;
+        try {
+            uri = URI.create(url);
+        } catch (IllegalArgumentException e) {
+            // 非法链接（未编码的中文、裸 # 等）直接视为不可抓取，不能让一页坏链中断整轮抓取
+            return true;
+        }
+        String path = uri.getPath();
         if (path == null) {
             return true;
         }
@@ -308,11 +315,13 @@ public final class Crawler {
         }
         try {
             URI uri = URI.create(u);
-            String path = uri.getPath();
+            // 必须用 raw 版本：getPath()/getQuery() 返回解码后的字符串，
+            // 若原 URL 的 path/query 里含 %23、%E5 等编码，重建后会得到非法 URI
+            String path = uri.getRawPath();
             if (path == null || path.isEmpty()) {
                 path = "/";
             }
-            String query = uri.getQuery();
+            String query = uri.getRawQuery();
             StringBuilder sb = new StringBuilder();
             sb.append(uri.getScheme().toLowerCase(Locale.ROOT)).append("://")
                     .append(uri.getHost().toLowerCase(Locale.ROOT));

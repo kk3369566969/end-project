@@ -35,6 +35,7 @@ def add_caption(after_para, text):
     cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
     cap.paragraph_format.space_before = Pt(4)
     cap.paragraph_format.space_after = Pt(10)
+    cap.paragraph_format.keep_together = True
     run = cap.add_run(text)
     run.font.size = Pt(10)
     run.font.color.rgb = RGBColor(0x33, 0x33, 0x33)
@@ -70,6 +71,7 @@ def main(docx_path, base_dir):
         para.alignment = WD_ALIGN_PARAGRAPH.CENTER
         para.paragraph_format.space_before = Pt(8)
         para.paragraph_format.space_after = Pt(2)
+        para.paragraph_format.keep_with_next = True   # 图注不能掉到下一页
         para.add_run().add_picture(image_path, width=Cm(width_cm))
         if caption:
             add_caption(para, caption)

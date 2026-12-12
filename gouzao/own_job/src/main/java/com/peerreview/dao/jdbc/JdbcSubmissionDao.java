@@ -15,7 +15,8 @@ public final class JdbcSubmissionDao extends AbstractJdbcDao implements Submissi
 
     private static final String SELECT_ROW = "SELECT s.id AS submission_id, s.assignment_id, "
             + "a.title AS assignment_title, c.id AS course_id, c.name AS course_name, s.student_id, "
-            + "u.display_name AS student_name, s.content, s.submitted_at, s.updated_at "
+            + "u.display_name AS student_name, s.content, s.submitted_at, s.updated_at, "
+            + "s.attachment_path, s.attachment_name "
             + "FROM submission s "
             + "JOIN assignment a ON a.id = s.assignment_id "
             + "JOIN course c ON c.id = a.course_id "
@@ -36,7 +37,9 @@ public final class JdbcSubmissionDao extends AbstractJdbcDao implements Submissi
                 rs.getString("student_name"),
                 rs.getString("content"),
                 readDateTime(rs, "submitted_at"),
-                readDateTime(rs, "updated_at"));
+                readDateTime(rs, "updated_at"),
+                rs.getString("attachment_path"),
+                rs.getString("attachment_name"));
     }
 
     private Submission mapEntity(ResultSet rs) throws SQLException {
@@ -47,35 +50,42 @@ public final class JdbcSubmissionDao extends AbstractJdbcDao implements Submissi
         submission.setContent(rs.getString("content"));
         submission.setSubmittedAt(readDateTime(rs, "submitted_at"));
         submission.setUpdatedAt(readDateTime(rs, "updated_at"));
+        submission.setAttachmentPath(rs.getString("attachment_path"));
+        submission.setAttachmentName(rs.getString("attachment_name"));
         return submission;
     }
 
     @Override
     public long insert(Submission submission) {
-        String sql = "INSERT INTO submission (assignment_id, student_id, content, submitted_at, updated_at) "
-                + "VALUES (?,?,?,?,?)";
+        String sql = "INSERT INTO submission (assignment_id, student_id, content, submitted_at, updated_at, "
+                + "attachment_path, attachment_name) VALUES (?,?,?,?,?,?,?)";
         return withConnection(c -> insert(c, sql, ps -> {
             ps.setLong(1, submission.getAssignmentId());
             ps.setLong(2, submission.getStudentId());
             ps.setString(3, submission.getContent());
             setNullableTimestamp(ps, 4, submission.getSubmittedAt());
             setNullableTimestamp(ps, 5, submission.getUpdatedAt());
+            setNullableString(ps, 6, submission.getAttachmentPath());
+            setNullableString(ps, 7, submission.getAttachmentName());
         }, "提交作业"));
     }
 
     @Override
     public void update(Submission submission) {
-        withConnection(c -> update(c, "UPDATE submission SET content = ?, updated_at = ? WHERE id = ?", ps -> {
+        withConnection(c -> update(c, "UPDATE submission SET content = ?, updated_at = ?, attachment_path = ?, "
+                + "attachment_name = ? WHERE id = ?", ps -> {
             ps.setString(1, submission.getContent());
             setNullableTimestamp(ps, 2, submission.getUpdatedAt());
-            ps.setLong(3, submission.getId());
+            setNullableString(ps, 3, submission.getAttachmentPath());
+            setNullableString(ps, 4, submission.getAttachmentName());
+            ps.setLong(5, submission.getId());
         }));
     }
 
     @Override
     public Optional<Submission> findByAssignmentAndStudent(long assignmentId, long studentId) {
-        String sql = "SELECT id, assignment_id, student_id, content, submitted_at, updated_at FROM submission "
-                + "WHERE assignment_id = ? AND student_id = ?";
+        String sql = "SELECT id, assignment_id, student_id, content, submitted_at, updated_at, "
+                + "attachment_path, attachment_name FROM submission WHERE assignment_id = ? AND student_id = ?";
         return withConnection(c -> queryOne(c, sql, ps -> {
             ps.setLong(1, assignmentId);
             ps.setLong(2, studentId);
@@ -84,8 +94,8 @@ public final class JdbcSubmissionDao extends AbstractJdbcDao implements Submissi
 
     @Override
     public List<Submission> listByAssignment(long assignmentId) {
-        String sql = "SELECT id, assignment_id, student_id, content, submitted_at, updated_at FROM submission "
-                + "WHERE assignment_id = ? ORDER BY submitted_at";
+        String sql = "SELECT id, assignment_id, student_id, content, submitted_at, updated_at, "
+                + "attachment_path, attachment_name FROM submission WHERE assignment_id = ? ORDER BY submitted_at";
         return withConnection(c -> query(c, sql, ps -> ps.setLong(1, assignmentId), this::mapEntity));
     }
 

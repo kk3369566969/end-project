@@ -21,7 +21,7 @@ public final class JdbcReviewTaskDao extends AbstractJdbcDao implements ReviewTa
     /** 学生端任务列表：并上作业、课程、提交内容与已完成互评的总分。 */
     private static final String SELECT_ROW = "SELECT t.id AS task_id, t.assignment_id, a.title AS assignment_title, "
             + "c.name AS course_name, t.submission_id, s.student_id AS author_id, u.display_name AS author_name, "
-            + "s.content, t.status, a.anonymous, t.completed_at, r.total_score "
+            + "s.content, s.attachment_path, s.attachment_name, t.status, a.anonymous, t.completed_at, r.total_score "
             + "FROM review_task t "
             + "JOIN assignment a ON a.id = t.assignment_id "
             + "JOIN course c ON c.id = a.course_id "
@@ -57,6 +57,8 @@ public final class JdbcReviewTaskDao extends AbstractJdbcDao implements ReviewTa
                 rs.getLong("author_id"),
                 rs.getString("author_name"),
                 rs.getString("content"),
+                rs.getString("attachment_path"),
+                rs.getString("attachment_name"),
                 TaskStatus.valueOf(rs.getString("status")),
                 rs.getBoolean("anonymous"),
                 readDateTime(rs, "completed_at"),

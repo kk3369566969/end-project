@@ -17,12 +17,14 @@ import java.util.Optional;
 public final class JdbcAssignmentDao extends AbstractJdbcDao implements AssignmentDao {
 
     private static final String SELECT = "SELECT a.id, a.course_id, a.title, a.description, a.deadline, "
+            + "a.review_start_at, a.review_deadline, a.attachment_path, a.attachment_name, "
             + "a.anonymous, a.reviewers_per_submission, a.scoring_mode, a.status, a.created_at, "
             + "c.name AS course_name FROM assignment a JOIN course c ON c.id = a.course_id ";
 
     private static final String INSERT_ASSIGNMENT = "INSERT INTO assignment (course_id, title, description, "
-            + "deadline, anonymous, reviewers_per_submission, scoring_mode, status, created_at) "
-            + "VALUES (?,?,?,?,?,?,?,?,?)";
+            + "deadline, review_start_at, review_deadline, attachment_path, attachment_name, "
+            + "anonymous, reviewers_per_submission, scoring_mode, status, created_at) "
+            + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)";
 
     private static final String INSERT_RUBRIC = "INSERT INTO rubric_item (assignment_id, name, weight, "
             + "min_score, max_score, sort_no) VALUES (?,?,?,?,?,?)";
@@ -38,6 +40,10 @@ public final class JdbcAssignmentDao extends AbstractJdbcDao implements Assignme
         assignment.setTitle(rs.getString("title"));
         assignment.setDescription(rs.getString("description"));
         assignment.setDeadline(readDateTime(rs, "deadline"));
+        assignment.setReviewStartAt(readDateTime(rs, "review_start_at"));
+        assignment.setReviewDeadline(readDateTime(rs, "review_deadline"));
+        assignment.setAttachmentPath(rs.getString("attachment_path"));
+        assignment.setAttachmentName(rs.getString("attachment_name"));
         assignment.setAnonymous(rs.getBoolean("anonymous"));
         assignment.setReviewersPerSubmission(rs.getInt("reviewers_per_submission"));
         assignment.setScoringMode(parseMode(rs.getString("scoring_mode")));
@@ -99,22 +105,51 @@ public final class JdbcAssignmentDao extends AbstractJdbcDao implements Assignme
     @Override
     public void update(Assignment assignment) {
         inTransaction(c -> {
-            String sql = "UPDATE assignment SET title = ?, description = ?, deadline = ?, anonymous = ?, "
+            String sql = "UPDATE assignment SET title = ?, description = ?, deadline = ?, review_start_at = ?, "
+                    + "review_deadline = ?, attachment_path = ?, attachment_name = ?, anonymous = ?, "
                     + "reviewers_per_submission = ?, scoring_mode = ?, status = ? WHERE id = ?";
             update(c, sql, ps -> {
                 ps.setString(1, assignment.getTitle());
                 ps.setString(2, assignment.getDescription());
                 setNullableTimestamp(ps, 3, assignment.getDeadline());
-                ps.setBoolean(4, assignment.isAnonymous());
-                ps.setInt(5, assignment.getReviewersPerSubmission());
-                ps.setString(6, assignment.getScoringMode().name());
-                ps.setString(7, assignment.getStatus().name());
-                ps.setLong(8, assignment.getId());
+                setNullableTimestamp(ps, 4, assignment.getReviewStartAt());
+                setNullableTimestamp(ps, 5, assignment.getReviewDeadline());
+                setNullableString(ps, 6, assignment.getAttachmentPath());
+                setNullableString(ps, 7, assignment.getAttachmentName());
+                ps.setBoolean(8, assignment.isAnonymous());
+                ps.setInt(9, assignment.getReviewersPerSubmission());
+                ps.setString(10, assignment.getScoringMode().name());
+                ps.setString(11, assignment.getStatus().name());
+                ps.setLong(12, assignment.getId());
             });
-            update(c, "DELETE FROM rubric_item WHERE assignment_id = ?", ps -> ps.setLong(1, assignment.getId()));
-            insertRubricItems(c, assignment);
+            // 细则未变时不动 rubric_item：删了重建会换掉主键，让历史 review_score 的关联变悬空
+            if (!rubricUnchanged(c, assignment)) {
+                update(c, "DELETE FROM rubric_item WHERE assignment_id = ?",
+                        ps -> ps.setLong(1, assignment.getId()));
+                insertRubricItems(c, assignment);
+            }
             return null;
         });
+    }
+
+    /** 比对数据库中的细则与待保存细则是否完全一致（名称、权重、区间、顺序）。 */
+    private boolean rubricUnchanged(java.sql.Connection connection, Assignment assignment) throws SQLException {
+        List<RubricItem> existing = findRubricItems(connection, assignment.getId());
+        List<RubricItem> incoming = assignment.getRubricItems();
+        if (existing.size() != incoming.size()) {
+            return false;
+        }
+        for (int i = 0; i < existing.size(); i++) {
+            RubricItem left = existing.get(i);
+            RubricItem right = incoming.get(i);
+            if (!left.getName().equals(right.getName())
+                    || left.getWeight() != right.getWeight()
+                    || Math.abs(left.getMinScore() - right.getMinScore()) > 1e-9
+                    || Math.abs(left.getMaxScore() - right.getMaxScore()) > 1e-9) {
+                return false;
+            }
+        }
+        return true;
     }
 
     @Override
@@ -160,11 +195,15 @@ public final class JdbcAssignmentDao extends AbstractJdbcDao implements Assignme
         ps.setString(2, assignment.getTitle());
         ps.setString(3, assignment.getDescription());
         setNullableTimestamp(ps, 4, assignment.getDeadline());
-        ps.setBoolean(5, assignment.isAnonymous());
-        ps.setInt(6, assignment.getReviewersPerSubmission());
-        ps.setString(7, assignment.getScoringMode().name());
-        ps.setString(8, assignment.getStatus().name());
-        setNullableTimestamp(ps, 9, assignment.getCreatedAt());
+        setNullableTimestamp(ps, 5, assignment.getReviewStartAt());
+        setNullableTimestamp(ps, 6, assignment.getReviewDeadline());
+        setNullableString(ps, 7, assignment.getAttachmentPath());
+        setNullableString(ps, 8, assignment.getAttachmentName());
+        ps.setBoolean(9, assignment.isAnonymous());
+        ps.setInt(10, assignment.getReviewersPerSubmission());
+        ps.setString(11, assignment.getScoringMode().name());
+        ps.setString(12, assignment.getStatus().name());
+        setNullableTimestamp(ps, 13, assignment.getCreatedAt());
     }
 
     private void insertRubricItems(java.sql.Connection connection, Assignment assignment) throws SQLException {

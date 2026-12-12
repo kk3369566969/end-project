@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>第 7 章 GUI 软件构造</title>
+<style>
+  @page {
+    margin: 2.6cm 2.4cm 2.4cm 2.6cm;
+    @bottom-center { content: counter(page); }
+  }
+  @page cover {
+    @bottom-center { content: none; }
+  }
+  section[role="cover"] { page: cover; }
+
+
+  :root {
+    --fs-h1: var(--typography-fontSize-h1, 15pt);
+    --fs-h2: var(--typography-fontSize-h2, 14pt);
+    --fs-h3: var(--typography-fontSize-h3, 12pt);
+    --fs-body: var(--typography-fontSize-body, 12pt);
+    --fs-small: var(--typography-fontSize-caption, 10.5pt);
+    --fs-code: 10.5pt;
+    --fs-cover-title: 26pt;
+    --fs-cover-subtitle: 15pt;
+    --ff-heading: var(--typography-fontFamily-heading, "黑体", SimHei, sans-serif);
+    --ff-body: var(--typography-fontFamily-body, "宋体", SimSun, serif);
+    --ff-code: var(--typography-fontFamily-code, "Courier New", Consolas, monospace);
+    --lh-body: var(--typography-lineHeight-body, 1.5);
+    --color-primary: var(--color-primary, #000000);
+    --color-text: var(--color-text, #000000);
+    --color-bg: var(--color-background, #ffffff);
+    --color-muted: #555555;
+    --color-border: #999999;
+    --color-code-bg: #f5f6f8;
+    --color-th-bg: var(--color-tableHeaderBg, #f0f0f0);
+    --spacing-paragraph: 0.45em;
+    --spacing-block: 0.9em;
+    --spacing-section: 1.5em;
+    --spacing-none: 0;
+    --spacing-li: 0.2em;
+    --spacing-cellPad: 0.32em 0.5em;
+    --spacing-codePadX: 0.9em;
+    --spacing-codePadY: 0.6em;
+    --spacing-notePad: 0.4em 0.8em;
+    --spacing-listLeft: 2.2em;
+    --spacing-tocItem: 0.25em;
+    --spacing-tocLeft: 1.6em;
+    --spacing-coverTitleTop: 3.5cm;
+    --spacing-coverTitleGap: 0.6em;
+    --spacing-coverSubGap: 2.0cm;
+    --spacing-coverMeta: 0.5em;
+    --margin-page: 2.6cm;
+    --size-content-width: 16.0cm;
+  }
+
+
+  * { box-sizing: border-box; }
+  body {
+    font-family: var(--ff-body);
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    color: var(--color-text);
+    background: var(--color-bg);
+    max-width: var(--size-content-width);
+    margin-left: auto;
+    margin-right: auto;
+  }
+  h1, h2, h3 { font-family: var(--ff-heading); font-weight: bold; color: var(--color-primary); }
+  h1 { font-size: var(--fs-h1); margin-top: var(--spacing-section); margin-bottom: var(--spacing-block); }
+  h2 { font-size: var(--fs-h2); margin-top: var(--spacing-block); margin-bottom: var(--spacing-paragraph); }
+  h3 { font-size: var(--fs-h3); margin-top: var(--spacing-block); margin-bottom: var(--spacing-paragraph); }
+  p { font-size: var(--fs-body); text-indent: 2em; margin-top: var(--spacing-none); margin-bottom: var(--spacing-paragraph); text-align: justify; }
+  ul, ol { margin-top: var(--spacing-none); margin-bottom: var(--spacing-paragraph); padding-left: var(--spacing-listLeft); }
+  li { font-size: var(--fs-body); margin-bottom: var(--spacing-li); text-align: justify; }
+  strong { font-weight: bold; }
+  code { font-family: var(--ff-code); font-size: var(--fs-code); }
+
+  .cover-title { text-align: center; font-family: var(--ff-heading); font-size: var(--fs-cover-title); font-weight: bold; text-indent: 0; margin-top: var(--spacing-coverTitleTop); margin-bottom: var(--spacing-coverTitleGap); }
+  .cover-subtitle { text-align: center; font-size: var(--fs-cover-subtitle); text-indent: 0; color: var(--color-muted); margin-bottom: var(--spacing-coverSubGap); }
+  .cover-meta { text-align: center; font-size: var(--fs-body); text-indent: 0; margin-bottom: var(--spacing-coverMeta); color: var(--color-text); }
+
+  .doc-toc { margin-bottom: var(--spacing-section); }
+  .toc-title { text-align: center; font-family: var(--ff-heading); font-size: var(--fs-h2); font-weight: bold; text-indent: 0; margin-bottom: var(--spacing-block); letter-spacing: var(--spacing-tocItem); }
+  .toc-list, .toc-list ol { list-style: none; list-style-type: none; padding-left: var(--spacing-none); }
+  .toc-list li { text-indent: 0; margin-bottom: var(--spacing-tocItem); }
+  .toc-list ol li { padding-left: var(--spacing-tocLeft); }
+  .toc-list a { color: var(--color-primary); text-decoration: none; }
+
+  .abstract { margin-bottom: var(--spacing-section); }
+  .abstract-heading { font-family: var(--ff-heading); font-weight: bold; font-size: var(--fs-h2); text-indent: 0; margin-bottom: var(--spacing-paragraph); }
+  .abstract-text { text-indent: 2em; font-size: var(--fs-small); }
+  .keywords { text-indent: 0; font-size: var(--fs-small); }
+
+  .code-block { font-family: var(--ff-code); font-size: var(--fs-code); line-height: 1.35; background: var(--color-code-bg); border-left: 3px solid var(--color-border); padding-left: var(--spacing-codePadX); padding-right: var(--spacing-codePadX); margin-top: var(--spacing-none); margin-bottom: var(--spacing-none); text-indent: 0; white-space: pre-wrap; word-break: break-all; text-align: left; }
+  .code-first { padding-top: var(--spacing-codePadY); }
+  .code-last { padding-bottom: var(--spacing-codePadY); margin-bottom: var(--spacing-block); }
+  .figure-marker { text-align: center; text-indent: 0; margin-top: var(--spacing-block); margin-bottom: var(--spacing-none); font-size: var(--fs-small); }
+  .note { border-left: 3px solid var(--color-border); background: var(--color-code-bg); padding: var(--spacing-notePad); text-indent: 0; margin-bottom: var(--spacing-block); }
+
+  .three-line-table { border-collapse: collapse; width: 100%; margin-top: var(--spacing-none); margin-bottom: var(--spacing-block); }
+  .three-line-table thead tr:first-child { border-top: 1.5pt solid var(--color-text); }
+  .three-line-table thead tr:last-child { border-bottom: 0.75pt solid var(--color-text); }
+  .three-line-table tbody tr:last-child { border-bottom: 1.5pt solid var(--color-text); }
+  .three-line-table td, .three-line-table th { border-left: none; border-right: none; padding: var(--spacing-cellPad); text-align: left; vertical-align: top; font-size: var(--fs-small); }
+  .three-line-table th { font-family: var(--ff-heading); font-weight: bold; background: var(--color-th-bg); }
+
+  .references { margin-top: var(--spacing-section); }
+  .reference-list { padding-left: var(--spacing-listLeft); }
+  .reference-item { font-size: var(--fs-small); margin-bottom: var(--spacing-li); text-align: left; }
+
+</style>
+</head>
+<body>
+
+<section role="cover">
+<p class="cover-title">第 7 章 GUI 软件构造</p>
+<p class="cover-subtitle">课程报告 · 教材第 7 章（7.1~7.7）</p>
+<p class="cover-meta">课程名称：软件构造</p>
+<p class="cover-meta">报告性质：课程报告 · 第 7 章（教材 7.1~7.7）</p>
+<p class="cover-meta">项目名称：AI 辅助课堂同伴互评工具（Java 桌面版）</p>
+<p class="cover-meta">姓名：________　学号：________　班级：________</p>
+<p class="cover-meta">评分方式：按章单独评分</p>
+<p class="cover-meta">日期：2026 年 12 月</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+<p class="toc-title">目　录</p>
+<ol class="toc-list">
+<li><a href="#section-1">摘要</a>
+</li>
+<li><a href="#section-2">7.1 本章知识地图</a>
+</li>
+<li><a href="#section-3">7.2 界面骨架：一致性靠「工厂」而不是「自觉」</a>
+<ol>
+<li><a href="#section-4">7.2.1 设计规范落到具体数值</a></li>
+</ol></li>
+<li><a href="#section-5">7.3 观察者模式：Swing 里到处都是，但要会用对</a>
+</li>
+<li><a href="#section-6">7.4 MVC：Swing 有一套，业务层有一套，怎么对接</a>
+</li>
+<li><a href="#section-7">7.5 事件驱动：EDT、后台线程与三态窗口</a>
+<ol>
+<li><a href="#section-8">7.5.1 事件捕捉与处理</a></li>
+<li><a href="#section-9">7.5.2 焦点与 Tab 顺序</a></li>
+<li><a href="#section-10">7.5.3 <code>SwingWorker</code>：AI 请求的 2.2 秒</a></li>
+</ol></li>
+<li><a href="#section-11">7.6 布局：问题往往不是「参数没调对」，而是「布局选错了」</a>
+</li>
+<li><a href="#section-12">7.7 GUI 的测试：截图也是一种测试</a>
+</li>
+<li><a href="#section-13">7.8 达到的效果</a>
+</li>
+<li><a href="#section-14">7.9 深层思考</a>
+</li>
+<li><a href="#section-15">7.10 本章自评</a>
+</li>
+<li><a href="#section-16">7.11 与后续章节的衔接</a>
+</li>
+<li><a href="#section-17">参考文献</a>
+</li>
+</ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+<div class="abstract" aria-label="摘要">
+<h1 id="section-1">摘要</h1>
+<p class="abstract-text">本章对应教材第 7 章：GUI 简介、GUI 基本元素与设计规范、Java GUI 设计模式（观察者模式、MVC 模式）、事件驱动编程（事件捕捉与处理、焦点与 Tab 顺序）、GUI 设计原则与 GUI 的测试。 项目的界面层是 26 个类、5 561 行，占全部代码的 47.4%，是最「重」也最容易被低估的一层。本章讲四件事：<strong>界面怎么长得一致</strong>（<code>Theme</code> 常量 + <code>Ui</code> 构件工厂，改配色只改一处）、<strong>事件怎么流动</strong>（EDT、<code>ActionListener</code>、<code>SwingWorker</code>、<code>CardLayout</code> 三态）、<strong>MVC 在桌面程序里到底怎么落地</strong>（Swing 自带一套 MVC，业务层是另一套，两者如何对接）、<strong>GUI 怎么测</strong>（不引入 AssertJ-Swing，用离屏截图 + 人工比对，10 张基线图同时服务回归、手册与报告）。 本章也记录了三个真实的布局坑：<code>BoxLayout</code> 把多余高度摊给所有子组件、<code>StackPanel</code> 的左对齐、<code>Theme</code> 里字体常量的静态初始化顺序——最后一个坑导致启动时字体全变成默认值，排查了一小时。</p>
+<p class="keywords"><strong>关键词：</strong> Swing；FlatLaf；观察者模式；MVC；事件驱动；EDT；SwingWorker；布局管理器；GUI 测试</p>
+</div>
+<h1 id="section-2">7.1 本章知识地图</h1>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>教材小节</th>
+<th>核心概念</th>
+<th>在本项目中的落点</th>
+<th>掌握程度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>7.1 GUI 简介</td>
+<td>事件驱动、消息循环</td>
+<td>Swing 的 EDT 与事件队列</td>
+<td>理解 + 运用</td>
+</tr>
+<tr>
+<td>7.2.1 GUI 基本元素</td>
+<td>容器、组件、布局、对话框</td>
+<td>5 个页面 / 5 个弹窗 / <code>CardLayout</code></td>
+<td>运用</td>
+</tr>
+<tr>
+<td>7.2.2 基本设计规范</td>
+<td>一致性、对齐、留白、层级</td>
+<td><code>Theme</code> + <code>Ui</code> + <code>StackPanel</code></td>
+<td>运用</td>
+</tr>
+<tr>
+<td>7.3.1 观察者模式</td>
+<td>主题-订阅、事件通知</td>
+<td><code>TableModel</code> 事件、<code>ActionListener</code>、<code>PropertyChangeListener</code></td>
+<td>运用</td>
+</tr>
+<tr>
+<td>7.3.2 MVC 模式</td>
+<td>模型-视图-控制器分离</td>
+<td><code>domain/service</code> 为模型，<code>ui</code> 为视图，<code>ActionListener</code> 充当控制器</td>
+<td>运用并说明差异</td>
+</tr>
+<tr>
+<td>7.4.1 事件捕捉与处理</td>
+<td>监听器注册、事件对象</td>
+<td>按钮、表格双击、文本变更、窗口关闭</td>
+<td>运用</td>
+</tr>
+<tr>
+<td>7.4.2 焦点事件与 Tab 顺序</td>
+<td>键盘可达性、焦点遍历</td>
+<td>打分窗口的 Tab 顺序与回车默认按钮</td>
+<td>运用</td>
+</tr>
+<tr>
+<td>7.5 案例分析与实践</td>
+<td>从线框到实现</td>
+<td>打分窗口的三次重构（R6）</td>
+<td>迁移</td>
+</tr>
+<tr>
+<td>7.6.1 GUI 的设计原则</td>
+<td>减少记忆负担、即时反馈</td>
+<td>状态徽标、空态提示、错误就地提示</td>
+<td>运用</td>
+</tr>
+<tr>
+<td>7.6.2 GUI 的测试</td>
+<td>自动化 / 手工 / 截图</td>
+<td>离屏截图 10 张 + 人工比对</td>
+<td>运用并有取舍</td>
+</tr>
+</tbody>
+</table>
+<h1 id="section-3">7.2 界面骨架：一致性靠「工厂」而不是「自觉」</h1>
+<p>一个 Swing 项目最容易失控的地方是样式：每个页面各写 <code>setFont(new Font("微软雅黑", Font.PLAIN, 13))</code>、各写 <code>new Color(0x666666)</code>。改一次配色要全局搜索替换，而且必然漏几处。项目用两个类收敛：</p>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>类</th>
+<th>职责</th>
+<th>不允许出现的东西</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Theme</code></td>
+<td>颜色、字号、行高、圆角等常量</td>
+<td>任何布局逻辑、任何业务判断</td>
+</tr>
+<tr>
+<td><code>Ui</code></td>
+<td>构件工厂：<code>Ui.title()</code>、<code>Ui.body()</code>、<code>Ui.button()</code>、<code>Ui.card()</code>、<code>Ui.badge()</code></td>
+<td>任何业务逻辑</td>
+</tr>
+</tbody>
+</table>
+<p>约束写成可检索的形式：<strong><code>Theme</code> 之外不出现 <code>new Color(</code></strong>。这条约束和「注意样式统一」的区别，就是可验证与不可验证的区别。</p>
+<p>界面骨架统一为四段：顶部标题与操作区 → 左侧/顶部筛选条 → 中间内容（表格或卡片列表）→ 底部状态与分页。5 个业务页面都遵循这个骨架，用户学会一个页面就会用其余四个。</p>
+<p class="figure-marker">[[FIG:img/01-login.png::图 7-1 登录窗口：品牌区 + 表单区 + 底部版本信息]]</p>
+<p>登录窗口是唯一不需要「骨架」的页面，因为它只做一件事。即使如此，它仍然复用 <code>Theme</code> 的配色与 <code>Ui</code> 的输入框、按钮构件——<strong>一致性不是「长得一样」，而是「同一个控件在不同页面行为一样」</strong>：按钮高度、圆角、悬停色、禁用态都由工厂决定。</p>
+<p class="figure-marker">[[FIG:img/02-teacher-course.png::图 7-2 教师端课程页：标题、操作区、表格与状态徽标]]</p>
+<h2 id="section-4">7.2.1 设计规范落到具体数值</h2>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>项</th>
+<th>规范</th>
+<th>落地方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>字号层级</td>
+<td>标题 20 / 小标题 16 / 正文 13 / 辅助 12</td>
+<td><code>Theme.FONT_*</code> 常量</td>
+</tr>
+<tr>
+<td>间距</td>
+<td>8 的倍数：8 / 16 / 24</td>
+<td><code>Ui.gap(n)</code> 与 <code>StackPanel</code> 统一间距</td>
+</tr>
+<tr>
+<td>主色</td>
+<td>单一主色 + 灰度层级</td>
+<td><code>Theme.PRIMARY</code>，只用于主要按钮与选中态</td>
+</tr>
+<tr>
+<td>表格</td>
+<td>斑马纹、行高一致、列宽按内容</td>
+<td><code>SimpleTableModel</code> + <code>tblW</code> 自适应</td>
+</tr>
+<tr>
+<td>空态</td>
+<td>明确文案，而非空白表格</td>
+<td>「暂无数据，请先布置作业」</td>
+</tr>
+<tr>
+<td>危险操作</td>
+<td>二次确认 + 红色文字</td>
+<td>删除课程/作业前 <code>Dialogs.confirm</code></td>
+</tr>
+<tr>
+<td>文件选择</td>
+<td>只用系统 <code>JFileChooser</code> + 类型过滤器，选完立即校验</td>
+<td>作业文档 / 提交附件：超过 10 MB 或类型不符当场提示，不等提交才报错</td>
+</tr>
+</tbody>
+</table>
+<p>「空态」这一条值得单独说：表格没有数据时显示一片空白，用户无法区分「没有数据」和「加载失败」。所有列表页都给了明确文案，这是教材说的「即时反馈」原则的最小实现。</p>
+<h1 id="section-5">7.3 观察者模式：Swing 里到处都是，但要会用对</h1>
+<p>教材 7.3.1 节讲观察者模式。Swing 本身就是观察者模式的巨型实现：组件是主题，监听器是订阅者，EDT 负责派发。项目里用到三种订阅方式，各有适用场景：</p>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>方式</th>
+<th>订阅什么</th>
+<th>项目中的用法</th>
+<th>注意点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ActionListener</code></td>
+<td>按钮点击、菜单选择、回车</td>
+<td>所有操作按钮</td>
+<td>回调里不能做长任务，否则冻结界面</td>
+</tr>
+<tr>
+<td><code>TableModel</code> 事件</td>
+<td>表格数据变化</td>
+<td><code>SimpleTableModel.setRows(...)</code> 后自动重绘</td>
+<td>更新数据要 <code>fireTableDataChanged()</code>，不能只改 List</td>
+</tr>
+<tr>
+<td><code>PropertyChangeListener</code></td>
+<td>组件属性变化</td>
+<td>打分 <code>JSpinner</code> 变化 → 实时刷新总分</td>
+<td>要防止「刷新总分」再次触发 <code>ChangeEvent</code> 造成死循环</td>
+</tr>
+</tbody>
+</table>
+<p>第三种的死循环风险是真实存在的：总分 <code>JLabel</code> 由 spinner 的 <code>ChangeListener</code> 更新，如果更新总分时又改了某个 spinner 的值（例如越界裁剪），就会再次触发监听。解决方式是<strong>在程序性赋值时临时移除监听器</strong>（或用一个 <code>boolean updating</code> 标志）。这是观察者模式的经典陷阱：<strong>通知链要有明确的终点。</strong></p>
+<p>附件交互还多一层：<strong>界面不自己判断「文件合不合法」</strong>。<code>FileStore.validate</code> 在「选择文件」时就被调一次， 把「类型不支持」「超过 10 MB」直接挡在选文件这一步；提交时服务层会再校验一次，因为界面校验只是体验，不是防线。 两处调用的是同一份规则，所以提示文案也一致。</p>
+<p><code>SimpleTableModel&lt;T&gt;</code> 是自制的通用表格模型，用 <code>Column&lt;T&gt;(标题, 宽度, 取值函数)</code> 描述列：</p>
+<pre class="code-block">public final class Column&lt;T&gt; {
+    private final String title;
+    private final int width;
+    private final Function&lt;T, Object&gt; value;
+    // ...
+}</pre>
+<p>页面只声明「显示什么」，不写 <code>getValueAt</code> 的 <code>if-else</code>。这一层抽象让 8 个列表页共用一个模型，也让「新增一列」从改三个方法变成加一行。</p>
+<h1 id="section-6">7.4 MVC：Swing 有一套，业务层有一套，怎么对接</h1>
+<p>教材 7.3.2 节讲 MVC。这里最容易误解的一点是：<strong>Swing 组件自身就是 MVC</strong>——<code>JTable</code> 是视图，<code>TableModel</code> 是模型，<code>JTableHeader</code> 与监听器承担控制；但这套 MVC 只管「组件怎么显示数据」，不管「业务规则」。</p>
+<p>项目里的 MVC 是两层的：</p>
+<p class="figure-marker">[[FIG:img/fig-c7-gui-flow.png::图 7-3 Swing 界面的分层与一次「打分提交」的事件流]]</p>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>MVC 角色</th>
+<th>Swing 内部那一套</th>
+<th>本项目业务那一套</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model</td>
+<td><code>TableModel</code>（行数据 + 列定义）</td>
+<td><code>domain</code> 实体 / record 读模型 + <code>service</code> 业务规则</td>
+</tr>
+<tr>
+<td>View</td>
+<td><code>JTable</code>、<code>JPanel</code></td>
+<td><code>MainFrame</code>、5 个 <code>Page</code>、7 个 <code>Dialog</code></td>
+</tr>
+<tr>
+<td>Controller</td>
+<td>监听器（<code>ActionListener</code> 等）</td>
+<td>服务方法调用（<code>ReviewService.submit</code>）</td>
+</tr>
+</tbody>
+</table>
+<p>对接方式是「<strong>视图收集输入 → 转成业务对象 → 调服务 → 用返回的读模型刷新视图</strong>」：</p>
+<pre class="code-block">private void onSubmit() {
+    Map&lt;Long, Double&gt; scores = collectScores();          // ① 视图收集
+    String comment = commentArea.getText();
+    try {
+        ReviewRow saved = reviewService.submit(          // ② 调服务（控制器职责）
+                session.user(), taskId, scores, comment);
+        tableModel.replaceRow(saved);                    // ③ 用读模型刷新
+        Dialogs.info(this, "互评已提交");
+    } catch (ValidationException ex) {
+        Dialogs.warn(this, ex.getMessage());             // 用户可行动的提示
+    }
+}</pre>
+<p>三个关键点：</p>
+<ol>
+<li><strong>控制器不是类，是「一次方法调用」</strong>。桌面程序没有路由，<code>ActionListener</code> 里那几行就是控制器。承认这一点，比硬造一个 <code>ReviewController</code> 类更诚实。</li>
+<li><strong>视图不持有业务规则</strong>。「评语至少 10 字」在 <code>ReviewService</code> 里判断，不在 <code>ActionListener</code> 里 <code>if (comment.length() &lt; 10)</code>。否则同一条规则会在三个页面各写一遍（这正是重构前的问题）。</li>
+<li><strong>服务返回读模型，不返回实体</strong>。视图拿到 <code>ReviewRow</code> 就能直接显示，不需要再查作者、再查维度名。<strong>MVC 的「模型」在桌面程序里通常是「为视图定制的读模型」，而不是领域实体</strong>——这是我对教材 MVC 的一个补充。</li>
+</ol>
+<h1 id="section-7">7.5 事件驱动：EDT、后台线程与三态窗口</h1>
+<p>教材 7.4 节讲事件驱动编程。Swing 的规则只有一条但很硬：<strong>所有界面操作必须在 EDT 上执行，所有耗时操作必须不在 EDT 上执行。</strong> 违反前者的表现是随机崩溃，违反后者的表现是界面冻结。</p>
+<h2 id="section-8">7.5.1 事件捕捉与处理</h2>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>事件</th>
+<th>监听方式</th>
+<th>项目中的处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>按钮点击</td>
+<td><code>ActionListener</code></td>
+<td>校验输入 → 调服务 → 刷新 → 提示</td>
+</tr>
+<tr>
+<td>表格双击</td>
+<td><code>MouseListener</code>（<code>clickCount == 2</code>）</td>
+<td>打开详情/打分窗口</td>
+</tr>
+<tr>
+<td>回车提交</td>
+<td><code>rootPane.setDefaultButton(btn)</code></td>
+<td>打分窗口回车即提交</td>
+</tr>
+<tr>
+<td>Esc 关闭</td>
+<td><code>InputMap</code> + <code>ActionMap</code> 绑定 <code>ESCAPE</code></td>
+<td>所有弹窗统一关闭</td>
+</tr>
+<tr>
+<td>窗口关闭</td>
+<td><code>WindowListener.windowClosing</code></td>
+<td>置 <code>closed</code> 标志，取消未完成的后台任务</td>
+</tr>
+<tr>
+<td>文本变更</td>
+<td><code>DocumentListener</code></td>
+<td>实时字数统计（20 000 字上限提示）</td>
+</tr>
+</tbody>
+</table>
+<p>其中「回车提交」与「Esc 关闭」是教材 7.4.2 节讲的焦点与键盘可达性。它们不增加任何功能，但决定了这个软件「像不像一个正常的桌面程序」。</p>
+<h2 id="section-9">7.5.2 焦点与 Tab 顺序</h2>
+<p>打分窗口有 3 个维度 spinner + 1 个评语框 + 2 个按钮。默认的 Tab 顺序按组件添加顺序走，而添加顺序受布局影响（打分列在 <code>BorderLayout.EAST</code>，按钮在 <code>SOUTH</code>），结果 Tab 会先跳到按钮再回到评语框。</p>
+<p>修复不是「调整添加顺序」（会破坏布局语义），而是显式设置焦点遍历策略：</p>
+<pre class="code-block">List&lt;Component&gt; order = List.of(spinner1, spinner2, spinner3, commentArea, submitBtn, cancelBtn);
+panel.setFocusTraversalPolicy(new FixedOrderFocusTraversalPolicy(order));
+panel.setFocusCycleRoot(true);</pre>
+<p><strong>布局顺序与操作顺序是两件事</strong>，前者服务于视觉，后者服务于键盘用户。这一点在教材里只有一句话，但在实现里必须显式处理。</p>
+<h2 id="section-10">7.5.3 <code>SwingWorker</code>：AI 请求的 2.2 秒</h2>
+<p>AI 调用实测 2.2 秒（871 tokens）。如果同步调用，界面会冻结 2 秒——用户会以为程序卡死，反复点击。实现用 <code>SwingWorker</code> 把请求放后台，窗口用 <code>CardLayout</code> 管理三态：</p>
+<pre class="code-block">打开窗口 → 立即发起请求
+  → [加载中：进度条 + 取消]
+     ├─ 成功 → [结果：维度表 + 可编辑总评]
+     └─ 失败 → [错误原因 + 重试按钮]</pre>
+<p>三个细节：① <code>done()</code> 里先检查 <code>closed</code> 标志，避免窗口已关闭还去操作已销毁组件；② 请求可取消，取消后不再回写；③ 总评可编辑，展示的是草稿而非结论。</p>
+<p class="figure-marker">[[FIG:img/08-review-dialog.png::图 7-4 打分窗口：左侧被评正文，右侧打分列与评语]]</p>
+<p class="figure-marker">[[FIG:img/09-ai-assist.png::图 7-5 AI 参考意见窗口：建议分 + 可编辑总评 + 采纳按钮]]</p>
+<p>这两张图放在一起看，能看出「旁路」的设计：AI 窗口是打分窗口之上的一层，关闭它，打分流程完全不受影响。<strong>可删除性在界面上表现为「关掉这个窗口，别的都还在」。</strong></p>
+<h1 id="section-11">7.6 布局：问题往往不是「参数没调对」，而是「布局选错了」</h1>
+<p>教材 7.5 节用「重构 GUI 构造」做案例。项目里最典型的一次是 R6：打分窗口最初用 <code>BoxLayout.Y_AXIS</code> 垂直堆叠，窗口拉高时 <code>BoxLayout</code> 把多余高度平均分给所有子组件——表格被拉长、输入框被压成一条缝、按钮浮在中间。</p>
+<p>修复不是「给每个组件设最大高度」，而是换布局：</p>
+<pre class="code-block">// 重构前：一列到底，剩余高度由 BoxLayout 摊给所有子组件
+panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+
+// 重构后：表格吃掉剩余空间，打分列固定 430px，按钮贴底
+panel.setLayout(new BorderLayout(16, 0));
+panel.add(new JScrollPane(table), BorderLayout.CENTER);
+scoreColumn.setPreferredSize(new Dimension(430, 0));
+panel.add(scoreColumn, BorderLayout.EAST);
+panel.add(actions, BorderLayout.SOUTH);</pre>
+<p><strong>布局管理器的语义就是它的分配规则</strong>：<code>BorderLayout</code> 明确说「中间吃掉剩余空间、四周按 preferred 固定」，<code>BoxLayout</code> 说「平均分配」。选错了管理器，调参数只是在跟它对抗。</p>
+<p>另外两个坑也值得记：</p>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>坑</th>
+<th>现象</th>
+<th>根因</th>
+<th>修法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BoxLayout</code> 拉伸子组件</td>
+<td>表格越拉越长、按钮浮中间</td>
+<td><code>BoxLayout</code> 按最大尺寸分配剩余空间</td>
+<td>换 <code>BorderLayout</code>，或统一 <code>setMaximumSize</code></td>
+</tr>
+<tr>
+<td>左对齐失效</td>
+<td>卡片宽度不一、居中错位</td>
+<td><code>BoxLayout</code> 子组件默认居中对齐，<code>StackPanel.add</code> 未统一 <code>LEFT_ALIGNMENT</code></td>
+<td>统一设置 <code>setAlignmentX(LEFT_ALIGNMENT)</code></td>
+</tr>
+<tr>
+<td>字体全变默认值</td>
+<td>启动后所有文字变成 Dialog 字体</td>
+<td><code>Theme</code> 静态初始化顺序错误：<code>PREFERRED_FONTS</code> 在 <code>FONT_FAMILY</code> 之前被使用</td>
+<td>调整常量声明顺序，或用静态方法延迟取字体</td>
+</tr>
+</tbody>
+</table>
+<p>第三个坑最隐蔽：代码没有编译错误，也没有异常，只是「字体不对」。定位方法是打印 <code>Theme.FONT_FAMILY</code> 的初始化结果，发现它取到的是 <code>null</code>——因为静态字段按声明顺序初始化，先声明的方法引用了后声明的常量。<strong>Java 的静态初始化顺序是一个容易被忽略的「时间维度」bug。</strong></p>
+<h1 id="section-12">7.7 GUI 的测试：截图也是一种测试</h1>
+<p>教材 7.6.2 节讨论 GUI 测试。项目选择「离屏截图 + 人工比对」，具体做法：</p>
+<pre class="code-block">frame.setUndecorated(true);
+frame.setLocation(-4000, -3000);          // 移出可见屏幕，避免抢焦点
+frame.pack();
+BufferedImage image = new BufferedImage(frame.getWidth(), frame.getHeight(), TYPE_INT_ARGB);
+frame.printAll(image.getGraphics());      // 离屏绘制，不需要真实显示
+ImageIO.write(image, "png", new File("shots/01-login.png"));</pre>
+<p>10 张基线图的价值有三层：</p>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>用途</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>排版回归基线</td>
+<td>每次改界面后重新截图，人工比对文字截断、控件重叠、间距</td>
+</tr>
+<tr>
+<td>用户手册配图</td>
+<td>手册里的界面截图直接取自基线，不重复截图</td>
+</tr>
+<tr>
+<td>设计文档配图</td>
+<td>课程报告里的界面图同样复用</td>
+</tr>
+</tbody>
+</table>
+<p><strong>一次投入，三处复用。</strong> 这也是我选择截图方案而不是 UI 自动化的重要理由：截图是「给人看的产物」，而 <code>Robot</code> 脚本只产出「通过/失败」，对排版问题几乎无感。</p>
+<p>但截图的局限必须说清：<strong>它测不到交互</strong>。按钮点下去是否真的提交、Tab 顺序是否正确、异步请求失败时提示是否出现——这些只能人工点一遍。所以项目的界面验收是「截图 + 手工清单」：</p>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>验收项</th>
+<th>判据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>登录 → 主窗口</td>
+<td>角色不同，导航项不同</td>
+</tr>
+<tr>
+<td>建课 → 布置作业 → 发布</td>
+<td>状态徽标从「草稿」变「开放提交」</td>
+</tr>
+<tr>
+<td>学生提交 → 教师分配 → 学生打分</td>
+<td>任务列表从「待互评」变「已完成」</td>
+</tr>
+<tr>
+<td>分数越界 / 评语过短</td>
+<td>就地提示，不弹堆栈</td>
+</tr>
+<tr>
+<td>AI 失败（断网）</td>
+<td>窗口内提示原因，可重试，手动打分不受影响</td>
+</tr>
+<tr>
+<td>窗口拉伸</td>
+<td>表格吃掉空间、打分列不变形、按钮贴底</td>
+</tr>
+</tbody>
+</table>
+<h1 id="section-13">7.8 达到的效果</h1>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>效果</th>
+<th>证据</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>样式一致、可一处修改</td>
+<td><code>Theme</code> + <code>Ui</code></td>
+<td><code>Theme</code> 外 0 处 <code>new Color(</code></td>
+</tr>
+<tr>
+<td>界面与业务隔离</td>
+<td><code>grep java.sql</code> 在 <code>ui</code> 包无输出</td>
+<td>0 处；页面只调服务</td>
+</tr>
+<tr>
+<td>长任务不阻塞界面</td>
+<td>AI 请求 2.2 秒</td>
+<td>界面可交互，三态提示</td>
+</tr>
+<tr>
+<td>布局稳定</td>
+<td>截图回归</td>
+<td>任意拉伸不错位（R6 后）</td>
+</tr>
+<tr>
+<td>排版回归有基线</td>
+<td><code>shots/</code> 10 张</td>
+<td>每次改界面后比对</td>
+</tr>
+<tr>
+<td>界面规模可控</td>
+<td>统计</td>
+<td>26 类 / 5 561 行 / 5 页面 / 7 窗口与弹窗</td>
+</tr>
+<tr>
+<td>键盘可达</td>
+<td>Tab 顺序 + 回车 + Esc</td>
+<td>打分全流程可不碰鼠标完成</td>
+</tr>
+</tbody>
+</table>
+<h1 id="section-14">7.9 深层思考</h1>
+<p>第一个体会：<strong>Swing 的 MVC 和教材里的 MVC 不是同一个东西。</strong> 教材的 MVC 是「模型-视图-控制器」，Swing 组件内部实现了它（<code>JTable</code>/<code>TableModel</code>），但那只解决「组件怎么显示数据」。业务意义上的 MVC 需要另外一套：<code>domain</code>+<code>service</code> 是模型，<code>ui</code> 是视图，<code>ActionListener</code> 里那几行是控制器。刚学时我以为「用了 Swing 就等于用了 MVC」，做完才发现<strong>框架自带的模式只覆盖了框架自己的问题域</strong>。</p>
+<p>第二个体会关于「布局是语义，不是参数」。我最初调 <code>BoxLayout</code> 调了两小时：设最大高度、设最小高度、包一层 <code>JPanel</code>……效果都不对。换成 <code>BorderLayout</code> 之后一行参数都没调就对了。原因是我一直在用「约束」去对抗「分配规则」。<strong>选布局管理器，本质上是在回答「这块空间该由谁来决定大小」；答错了，参数怎么调都是错的。</strong></p>
+<p>第三个体会是「事件驱动的隐式控制流」。按钮点一下，代码可能跳到三个类之外再回来，中间还可能被异步回调打断。这种隐式跳转是 GUI 调试困难的主要原因。我的应对是给关键流程编号（对应顺序图的步骤号写进注释），并在异步回调里显式检查状态（<code>closed</code> 标志）。<strong>显式化是控制复杂度的唯一手段</strong>——不管是把规则从 <code>if</code> 搬进表，还是把隐式回调写成有名字的方法。</p>
+<p>第四个体会是 GUI 测试的成本结构。写 <code>Robot</code> 脚本的成本不在「写」，而在「维护」：换个分辨率、换个 JDK 版本、换个主题，脚本就可能红。截图方案的成本在「看」，但它的产物是人能直接判断的图像。<strong>在课程作业的约束下，「便宜但需要人看一眼」比「昂贵但看起来自动」更划算。</strong> 这不是否定自动化，而是承认不同阶段的投入产出比不同。</p>
+<h1 id="section-15">7.10 本章自评</h1>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>评分点</th>
+<th>自评</th>
+<th>依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>界面一致性</td>
+<td>好</td>
+<td><code>Theme</code>/<code>Ui</code> + 可 grep 约束 + 规范数值表</td>
+</tr>
+<tr>
+<td>观察者模式</td>
+<td>好</td>
+<td>三种订阅方式 + 死循环陷阱</td>
+</tr>
+<tr>
+<td>MVC 落地</td>
+<td>好</td>
+<td>两套 MVC 的对照 + 控制器职责说明</td>
+</tr>
+<tr>
+<td>事件驱动</td>
+<td>好</td>
+<td>EDT/后台线程分工 + 三态窗口 + 焦点顺序</td>
+</tr>
+<tr>
+<td>布局问题分析</td>
+<td>好</td>
+<td>R6 前后对比 + 三个坑（含静态初始化顺序）</td>
+</tr>
+<tr>
+<td>GUI 测试</td>
+<td>好</td>
+<td>截图方案 + 三种复用 + 手工验收清单 + 局限</td>
+</tr>
+<tr>
+<td>不足</td>
+<td>—</td>
+<td>无 UI 自动化；未做高 DPI 与不同主题适配测试；无国际化</td>
+</tr>
+</tbody>
+</table>
+<h1 id="section-16">7.11 与后续章节的衔接</h1>
+<p>本章讲完界面层。第 8 章转向数据库（界面上的统计与列表，最终都落到 SQL 与事务），第 9 章把本章用到的观察者、工厂、读模型放进复用与模式的整体讨论，《项目设计文档》第 10 章的三态窗口是「策略 + 空对象 + 异步」的综合案例。</p>
+<div class="references" aria-label="参考文献">
+<h1 id="section-17">参考文献</h1>
+<ol class="reference-list">
+<li class="reference-item">本课程教材. 第 7 章 GUI 软件构造（7.1~7.7）.</li>
+<li class="reference-item">Oracle. Java Swing Tutorial[EB/OL]. https://docs.oracle.com/javase/tutorial/uiswing/, 2021.</li>
+<li class="reference-item">FormDev Software. FlatLaf — Flat Look and Feel Documentation[EB/OL]. https://www.formdev.com/flatlaf/, 2024.</li>
+<li class="reference-item">Gamma E, Helm R, Johnson R, Vlissides J. 设计模式: 可复用面向对象软件的基础[M]. 北京: 机械工业出版社, 2000.</li>
+</ol>
+</div>
+</section>
+
+</body>
+</html>

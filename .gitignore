@@ -19,7 +19,8 @@ venv/
 # ---------- 生成结果 / 抓取数据（可由源码复现） ----------
 information-work/*/output/
 information-work/*/*/output/
-information-work/new_bigwork2/data-real/
+information-work/new_bigwork2/data-*/
+information-work/*/*/data-*/
 
 # ---------- 工具导出与缓存 ----------
 .modao-export/

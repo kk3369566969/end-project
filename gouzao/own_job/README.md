@@ -123,17 +123,17 @@ ai.temperature=0.3
 
 | 任务书模块 | 实现位置 | 关键行为 |
 | --- | --- | --- |
-| 课程与作业管理 | `TeacherCoursePage`、`CourseEditorDialog`、`AssignmentEditorDialog`、`CourseService`、`AssignmentService` | 课程增删改查；作业含名称、描述、截止时间、匿名开关、每份评审人数、计分方式；**评分细则可动态增删**，每维度含权重、分值区间、排序 |
-| 用户与作业提交 | `StudentAssignmentPage`、`SubmissionService`、`AuthService`、`RegisterDialog` | 教师 / 学生两类角色登录与**自助注册**（教师需邀请码）；学生提交文本作业并记录提交人、内容、时间；教师可查看全部提交；空提交、过短、超长、超期、角色越权均被拦截并给出可读提示；重复提交视为更新 |
+| 课程与作业管理 | `TeacherCoursePage`、`CourseEditorDialog`、`AssignmentEditorDialog`、`CourseService`、`AssignmentService` | 课程增删改查；作业含名称、描述、提交截止、**互评开启/截止时间**、匿名开关、每份评审人数、计分方式、**作业文档**；**评分细则可动态增删**，每维度含权重、分值区间、排序 |
+| 用户与作业提交 | `StudentAssignmentPage`、`SubmissionService`、`AuthService`、`RegisterDialog` | 教师 / 学生两类角色登录与**自助注册**（教师需邀请码）；学生提交文本作业并记录提交人、内容、时间，**可附带作业文档（doc/docx/pdf/txt/md/zip/图片，10 MB 内）**；教师可查看全部提交并打开附件；空提交、过短、超长、超期、角色越权均被拦截并给出可读提示；重复提交视为更新 |
 | 互评任务分配与盲评 | `AllocationService`、`RandomRingAllocator`、`StudentReviewPage` | 教师一键随机分配，每份提交分给 N 名学生；盲评时界面只显示「匿名同学」；一个学生可收到多条待评；列表区分「待互评 / 已完成」 |
-| 互评打分与评语 | `ReviewDialog`、`ReviewService` | 按细则逐维度打分（分值区间来自作业配置），右侧实时显示加权总分；评语不少于 10 字；落库存作业 ID、评审人、各项得分、加权总分、评语 |
+| 互评打分与评语 | `ReviewDialog`、`ReviewService` | 按细则逐维度打分（分值区间来自作业配置），右侧实时显示加权总分；评语不少于 10 字；**互评受开启/截止时间约束**；落库存作业 ID、评审人、各项得分、加权总分、评语；可打开教师发布的作业文档与被评学生提交的文档 |
 | 检索过滤与统计输出 | `TeacherSubmissionPage`、`TeacherStatisticsPage`、`StatisticsService`、`SubmissionFilter`、`TaskFilter` | **正则表达式**检索作业正文与评语；**表驱动**多条件过滤（课程 / 作业 / 任务状态）；自动加权算综合分；统计平均分、最高分、最低分；导出带 BOM 的 UTF-8 CSV |
 | 数据持久化 | `dao/*`、`db/*`、`config/AppConfig` | 手写 JDBC DAO（无 ORM）；配置保存在 `config/config.properties`；SQL 异常统一转换为带中文说明的 `DataAccessException`；操作留痕到 `logs/app.log` |
 | GUI 桌面交互 | `LoginFrame`、`MainFrame`、`ui/page/*` | Swing + FlatLaf 扁平主题；`CardLayout` 单窗口多页面；侧栏按角色动态生成菜单 |
 | **AI 辅助评审** | `ai/*`、`AiAssistDialog`、`DeepSeekSuggestionProvider` | 调用 DeepSeek 生成「逐维度建议分 + 总评草稿」；**人可采纳也可改写，AI 永不直接落库**；输出经越界裁剪与维度名校验；无密钥/断网自动隐藏或降级 |
-| 软件质量保障 | `src/test/java/**` | JUnit 5 共 50 个用例：计分策略、随机分配、细则校验、完整业务流、AI 协议层、应用根定位、注册校验 |
+| 软件质量保障 | `src/test/java/**` | JUnit 5 共 57 个用例：计分策略、随机分配、细则校验、完整业务流、AI 协议层、应用根定位、注册校验 |
 | 重构与复用 | `domain/scoring`、`domain/allocation`、`ai`、`ui/Ui`、`ui/component` | 策略模式重构计分、分配与 AI 提供者；表驱动重构状态流转；自制复用工具类 `Ui` / `Text` / `Dates` / `CsvWriter` |
-| 拓展项 | `AppLogger`、`ReviewTaskDao.exists`、`anonymous` 字段 | 日志记录分配、打分与 AI 调用；同一评审人重复评审做唯一约束冲突检测；匿名互评可按作业开关 |
+| 拓展项 | `AppLogger`、`ReviewTaskDao.exists`、`anonymous` 字段、`FileStore` | 日志记录分配、打分与 AI 调用；同一评审人重复评审做唯一约束冲突检测；匿名互评可按作业开关；**教师发布作业文档、学生提交文档（拓展选做已实现）** |
 
 ---
 
@@ -179,7 +179,7 @@ ai（参考意见提供者：接口 + DeepSeek 实现，被 ui 与 AppContext �
 
 | 包 | 职责 | 允许依赖 |
 | --- | --- | --- |
-| `com.peerreview.ui` | 界面与交互，`LoginFrame` / `MainFrame` / 5 个业务页面 / 2 个弹窗 | `service`、`ai`、`domain` 的读模型 |
+| `com.peerreview.ui` | 界面与交互，`LoginFrame` / `MainFrame` / 5 个业务页面 / 5 个弹窗 | `service`、`ai`、`domain` 的读模型 |
 | `com.peerreview.service` | 业务流程、校验、状态流转、统计聚合 | `dao` 接口、`domain` |
 | `com.peerreview.dao` / `dao.jdbc` | 数据访问契约与 JDBC 实现 | `domain`、`db` |
 | `com.peerreview.domain` | 实体、枚举、读模型 record、评分/分配策略、细则校验 | 仅 `common` |
@@ -266,15 +266,15 @@ public interface ReviewSuggestionProvider {
 
 ## 六、数据库表结构
 
-8 张表，全部只使用 MySQL / H2 通用语法，建表语句在 `db/Database.java`（幂等，启动时自动执行）。
+8 张表，全部只使用 MySQL / H2 通用语法，建表语句在 `db/Database.java`（幂等，启动时自动执行；新增列走 `migrateColumns` 自动补齐，旧库无需手工 ALTER）。
 
 | 表 | 说明 | 关键字段与约束 |
 | --- | --- | --- |
 | `app_user` | 用户 | `username` 唯一；`role` = TEACHER / STUDENT；口令存 SHA-256（加固定盐） |
 | `course` | 课程 | `code`、`name`、`semester`、`teacher_id` |
-| `assignment` | 作业 | `course_id`、`deadline`、`anonymous`、`reviewers_per_submission`、`scoring_mode`、`status` |
+| `assignment` | 作业 | `course_id`、`deadline`（提交截止）、`review_start_at` / `review_deadline`（互评开启/截止，可空）、`attachment_path` / `attachment_name`（作业文档）、`anonymous`、`reviewers_per_submission`、`scoring_mode`、`status` |
 | `rubric_item` | 评分细则 | `assignment_id`、`name`、`weight`、`min_score`、`max_score`、`sort_no` |
-| `submission` | 作业提交 | 唯一约束 `(assignment_id, student_id)`，保证一人一份；`submitted_at` / `updated_at` |
+| `submission` | 作业提交 | 唯一约束 `(assignment_id, student_id)`，保证一人一份；`submitted_at` / `updated_at`；`attachment_path` / `attachment_name`（学生提交的文档） |
 | `review_task` | 互评任务 | 唯一约束 `(submission_id, reviewer_id)`，从库层面挡住重复分配；`status` = PENDING / COMPLETED |
 | `review` | 互评结果 | 唯一约束 `task_id`，一条任务只能提交一次；`total_score`、`comment` |
 | `review_score` | 逐维度得分 | `review_id`、`rubric_item_id`、`item_name`、`score`（冗余维度名，便于历史成绩在细则变更后仍可读） |
@@ -304,11 +304,12 @@ mvn test
 | `RandomRingAllocatorTest` | 5 | 不重不漏、不自评、工作量均衡、固定种子可复现、提交不足报错 |
 | `RubricValidatorTest` | 4 | 权重合计 100、区间合法、名称唯一、条数上限 |
 | `WorkflowIntegrationTest` | 8 | 建课→布置→提交→分配→打分→统计→检索→导出→级联删除→自助注册（内存 H2 端到端） |
+| `AttachmentAndReviewWindowTest` | 7 | 教师/学生附件上传与替换移除、类型与大小拦截、互评时段两侧边界、互评后细则锁定 |
 | `AiSuggestionProviderTest` | 11 | 协议解析、越界裁剪、编造维度丢弃、围栏/后缀容错、非 JSON 降级、401/402/超时提示、无密钥与关闭开关 |
 | `AppHomeTest` | 4 | 应用根定位到项目根（而非 target/classes）、相对路径解析、系统属性覆盖、空属性忽略 |
 | `AuthServiceTest` | 13 | 学生注册成功、注册后可登录、账号重复、密码不一致/过短/与账号相同/全空白、账号格式非法、姓名必填、教师邀请码错误与通过、关闭教师注册、角色缺省为学生 |
 
-当前结果：`Tests run: 50, Failures: 0, Errors: 0`。
+当前结果：`Tests run: 57, Failures: 0, Errors: 0`。
 
 `AiSuggestionProviderTest` 用 JDK 自带的 `HttpServer` 起本地桩服务，**不联网、不消耗额度**，
 但走的是真实 HTTP 往返与真实 JSON 解析，覆盖了从请求拼装到状态码翻译的完整路径。
@@ -338,8 +339,9 @@ own_job/
 ├── data/                       内置 H2 数据文件
 ├── logs/app.log                运行日志（分配、打分、AI 调用、导出等关键动作）
 ├── docs/
-│   ├── 课程设计报告.docx        课程设计报告（需求分析 / 模块分解 / UML / 表结构 / 重构 / 复用 / 测试 / 过程 / 体会）
-│   ├── JUnit单元测试说明.docx   测试说明（环境 / 运行方式 / 50 个用例逐条说明 / 覆盖率 / 缺陷记录）
+│   ├── 项目设计文档.docx        项目设计文档（需求分析 / 模块分解 / UML / 表结构 / 重构 / 复用 / 测试 / 过程 / AI / 部署）
+│   ├── 课程报告/               对应教材第 2~9 章的 8 份课程报告（逐章评分用）
+│   ├── JUnit单元测试说明.docx   测试说明（环境 / 运行方式 / 57 个用例逐条说明 / 覆盖率 / 缺陷记录）
 │   ├── 用户操作手册.docx        教师与学生操作手册（含 10 张界面截图与故障排查）
 │   ├── img/                     报告与手册的配图（7 张 UML/ER 图 + 10 张界面截图）
 │   └── *.md                     上述三份文档的 Markdown 源（可用 tools/build_docs.sh 重新生成）

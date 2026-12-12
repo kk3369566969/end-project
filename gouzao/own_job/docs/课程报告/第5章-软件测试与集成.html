@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>第 5 章 软件测试与集成</title>
+<style>
+  @page {
+    margin: 2.6cm 2.4cm 2.4cm 2.6cm;
+    @bottom-center { content: counter(page); }
+  }
+  @page cover {
+    @bottom-center { content: none; }
+  }
+  section[role="cover"] { page: cover; }
+
+
+  :root {
+    --fs-h1: var(--typography-fontSize-h1, 15pt);
+    --fs-h2: var(--typography-fontSize-h2, 14pt);
+    --fs-h3: var(--typography-fontSize-h3, 12pt);
+    --fs-body: var(--typography-fontSize-body, 12pt);
+    --fs-small: var(--typography-fontSize-caption, 10.5pt);
+    --fs-code: 10.5pt;
+    --fs-cover-title: 26pt;
+    --fs-cover-subtitle: 15pt;
+    --ff-heading: var(--typography-fontFamily-heading, "黑体", SimHei, sans-serif);
+    --ff-body: var(--typography-fontFamily-body, "宋体", SimSun, serif);
+    --ff-code: var(--typography-fontFamily-code, "Courier New", Consolas, monospace);
+    --lh-body: var(--typography-lineHeight-body, 1.5);
+    --color-primary: var(--color-primary, #000000);
+    --color-text: var(--color-text, #000000);
+    --color-bg: var(--color-background, #ffffff);
+    --color-muted: #555555;
+    --color-border: #999999;
+    --color-code-bg: #f5f6f8;
+    --color-th-bg: var(--color-tableHeaderBg, #f0f0f0);
+    --spacing-paragraph: 0.45em;
+    --spacing-block: 0.9em;
+    --spacing-section: 1.5em;
+    --spacing-none: 0;
+    --spacing-li: 0.2em;
+    --spacing-cellPad: 0.32em 0.5em;
+    --spacing-codePadX: 0.9em;
+    --spacing-codePadY: 0.6em;
+    --spacing-notePad: 0.4em 0.8em;
+    --spacing-listLeft: 2.2em;
+    --spacing-tocItem: 0.25em;
+    --spacing-tocLeft: 1.6em;
+    --spacing-coverTitleTop: 3.5cm;
+    --spacing-coverTitleGap: 0.6em;
+    --spacing-coverSubGap: 2.0cm;
+    --spacing-coverMeta: 0.5em;
+    --margin-page: 2.6cm;
+    --size-content-width: 16.0cm;
+  }
+
+
+  * { box-sizing: border-box; }
+  body {
+    font-family: var(--ff-body);
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    color: var(--color-text);
+    background: var(--color-bg);
+    max-width: var(--size-content-width);
+    margin-left: auto;
+    margin-right: auto;
+  }
+  h1, h2, h3 { font-family: var(--ff-heading); font-weight: bold; color: var(--color-primary); }
+  h1 { font-size: var(--fs-h1); margin-top: var(--spacing-section); margin-bottom: var(--spacing-block); }
+  h2 { font-size: var(--fs-h2); margin-top: var(--spacing-block); margin-bottom: var(--spacing-paragraph); }
+  h3 { font-size: var(--fs-h3); margin-top: var(--spacing-block); margin-bottom: var(--spacing-paragraph); }
+  p { font-size: var(--fs-body); text-indent: 2em; margin-top: var(--spacing-none); margin-bottom: var(--spacing-paragraph); text-align: justify; }
+  ul, ol { margin-top: var(--spacing-none); margin-bottom: var(--spacing-paragraph); padding-left: var(--spacing-listLeft); }
+  li { font-size: var(--fs-body); margin-bottom: var(--spacing-li); text-align: justify; }
+  strong { font-weight: bold; }
+  code { font-family: var(--ff-code); font-size: var(--fs-code); }
+
+  .cover-title { text-align: center; font-family: var(--ff-heading); font-size: var(--fs-cover-title); font-weight: bold; text-indent: 0; margin-top: var(--spacing-coverTitleTop); margin-bottom: var(--spacing-coverTitleGap); }
+  .cover-subtitle { text-align: center; font-size: var(--fs-cover-subtitle); text-indent: 0; color: var(--color-muted); margin-bottom: var(--spacing-coverSubGap); }
+  .cover-meta { text-align: center; font-size: var(--fs-body); text-indent: 0; margin-bottom: var(--spacing-coverMeta); color: var(--color-text); }
+
+  .doc-toc { margin-bottom: var(--spacing-section); }
+  .toc-title { text-align: center; font-family: var(--ff-heading); font-size: var(--fs-h2); font-weight: bold; text-indent: 0; margin-bottom: var(--spacing-block); letter-spacing: var(--spacing-tocItem); }
+  .toc-list, .toc-list ol { list-style: none; list-style-type: none; padding-left: var(--spacing-none); }
+  .toc-list li { text-indent: 0; margin-bottom: var(--spacing-tocItem); }
+  .toc-list ol li { padding-left: var(--spacing-tocLeft); }
+  .toc-list a { color: var(--color-primary); text-decoration: none; }
+
+  .abstract { margin-bottom: var(--spacing-section); }
+  .abstract-heading { font-family: var(--ff-heading); font-weight: bold; font-size: var(--fs-h2); text-indent: 0; margin-bottom: var(--spacing-paragraph); }
+  .abstract-text { text-indent: 2em; font-size: var(--fs-small); }
+  .keywords { text-indent: 0; font-size: var(--fs-small); }
+
+  .code-block { font-family: var(--ff-code); font-size: var(--fs-code); line-height: 1.35; background: var(--color-code-bg); border-left: 3px solid var(--color-border); padding-left: var(--spacing-codePadX); padding-right: var(--spacing-codePadX); margin-top: var(--spacing-none); margin-bottom: var(--spacing-none); text-indent: 0; white-space: pre-wrap; word-break: break-all; text-align: left; }
+  .code-first { padding-top: var(--spacing-codePadY); }
+  .code-last { padding-bottom: var(--spacing-codePadY); margin-bottom: var(--spacing-block); }
+  .figure-marker { text-align: center; text-indent: 0; margin-top: var(--spacing-block); margin-bottom: var(--spacing-none); font-size: var(--fs-small); }
+  .note { border-left: 3px solid var(--color-border); background: var(--color-code-bg); padding: var(--spacing-notePad); text-indent: 0; margin-bottom: var(--spacing-block); }
+
+  .three-line-table { border-collapse: collapse; width: 100%; margin-top: var(--spacing-none); margin-bottom: var(--spacing-block); }
+  .three-line-table thead tr:first-child { border-top: 1.5pt solid var(--color-text); }
+  .three-line-table thead tr:last-child { border-bottom: 0.75pt solid var(--color-text); }
+  .three-line-table tbody tr:last-child { border-bottom: 1.5pt solid var(--color-text); }
+  .three-line-table td, .three-line-table th { border-left: none; border-right: none; padding: var(--spacing-cellPad); text-align: left; vertical-align: top; font-size: var(--fs-small); }
+  .three-line-table th { font-family: var(--ff-heading); font-weight: bold; background: var(--color-th-bg); }
+
+  .references { margin-top: var(--spacing-section); }
+  .reference-list { padding-left: var(--spacing-listLeft); }
+  .reference-item { font-size: var(--fs-small); margin-bottom: var(--spacing-li); text-align: left; }
+
+</style>
+</head>
+<body>
+
+<section role="cover">
+<p class="cover-title">第 5 章 软件测试与集成</p>
+<p class="cover-subtitle">课程报告 · 教材第 5 章（5.1~5.8）</p>
+<p class="cover-meta">课程名称：软件构造</p>
+<p class="cover-meta">报告性质：课程报告 · 第 5 章（教材 5.1~5.8）</p>
+<p class="cover-meta">项目名称：AI 辅助课堂同伴互评工具（Java 桌面版）</p>
+<p class="cover-meta">姓名：________　学号：________　班级：________</p>
+<p class="cover-meta">评分方式：按章单独评分</p>
+<p class="cover-meta">日期：2026 年 12 月</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+<p class="toc-title">目　录</p>
+<ol class="toc-list">
+<li><a href="#section-1">摘要</a>
+</li>
+<li><a href="#section-2">5.1 本章知识地图</a>
+</li>
+<li><a href="#section-3">5.2 测试分层：把投入放在「便宜且稳定」的一层</a>
+</li>
+<li><a href="#section-4">5.3 单元测试：用例从哪来</a>
+<ol>
+<li><a href="#section-5">5.3.1 等价类与边界值</a></li>
+<li><a href="#section-6">5.3.2 测试替身：三种，各有各的边界</a></li>
+<li><a href="#section-7">5.3.3 一个用例的四要素</a></li>
+</ol></li>
+<li><a href="#section-8">5.4 集成策略：自底向上 + 一条端到端主链</a>
+</li>
+<li><a href="#section-9">5.5 回归测试：与重构绑定</a>
+</li>
+<li><a href="#section-10">5.6 基于模型的测试：用状态机生成用例</a>
+</li>
+<li><a href="#section-11">5.7 表驱动编程在测试中的用法</a>
+</li>
+<li><a href="#section-12">5.8 持续集成：没有 CI 服务器时怎么办</a>
+</li>
+<li><a href="#section-13">5.9 测试报告：写给谁看</a>
+</li>
+<li><a href="#section-14">5.10 达到的效果</a>
+</li>
+<li><a href="#section-15">5.11 深层思考</a>
+</li>
+<li><a href="#section-16">5.12 本章自评</a>
+</li>
+<li><a href="#section-17">5.13 与后续章节的衔接</a>
+</li>
+<li><a href="#section-18">参考文献</a>
+</li>
+</ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+<div class="abstract" aria-label="摘要">
+<h1 id="section-1">摘要</h1>
+<p class="abstract-text">本章对应教材第 5 章：软件测试的基本概念、单元测试与集成测试、集成策略、回归测试、基于模型的测试、表驱动编程在测试中的应用、持续集成与测试报告的撰写。 项目里这一章的回答是「57 个用例是怎么设计出来的、它们各自证明什么、跑一次要多久、发现了什么」。 我把测试分成四层（单元 / 协议、服务、集成、界面人工），按「越靠下越便宜」分配投入；用三种测试替身（手写内存 DAO、本地 <code>HttpServer</code> 桩、内存 H2）做到「不装数据库、不联网也能跑全量」； 集成测试选了「自底向上 + 一条端到端主链」的混合策略，8 个用例覆盖建课到导出的完整链路；回归测试与第 6 章的 8 次重构绑定，每次重构后跑全量 57 例； 基于模型的测试用作业状态机生成 5 条合法迁移与 7 条非法迁移的用例表，其中非法迁移的用例是纯手工设计时最容易漏掉的一类。 最后如实说明：项目<strong>没有接 CI 服务器</strong>，用本地脚本 + 固定命令替代，并给出接入 GitHub Actions 的具体写法。</p>
+<p class="keywords"><strong>关键词：</strong> 单元测试；集成测试；集成策略；回归测试；测试替身；基于模型的测试；持续集成；测试报告</p>
+</div>
+<h1 id="section-2">5.1 本章知识地图</h1>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>教材小节</th>
+<th>核心概念</th>
+<th>在本项目中的落点</th>
+<th>掌握程度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5.1~5.4 测试基础</td>
+<td>测试层次、测试用例要素、黑盒/白盒</td>
+<td>57 例的「输入 / 操作 / 预期 / 覆盖点」四要素</td>
+<td>运用</td>
+</tr>
+<tr>
+<td>5.4 单元测试</td>
+<td>隔离被测单元</td>
+<td>计分、分配、细则校验、<code>AppHome</code></td>
+<td>运用</td>
+</tr>
+<tr>
+<td>5.5.2 集成策略</td>
+<td>自顶向下 / 自底向上 / 大爆炸</td>
+<td>自底向上 + 端到端主链（8 例）</td>
+<td>运用并有取舍</td>
+</tr>
+<tr>
+<td>5.5.3 回归测试</td>
+<td>改动后重跑既有用例</td>
+<td>8 次重构 × 全量 57 例</td>
+<td>运用</td>
+</tr>
+<tr>
+<td>5.5.4 集成测试与策略</td>
+<td>桩、驱动、替身</td>
+<td>内存 DAO、<code>HttpServer</code> 桩、内存 H2</td>
+<td>运用</td>
+</tr>
+<tr>
+<td>5.6 案例分析与实践</td>
+<td>从设计到执行</td>
+<td><code>WorkflowIntegrationTest</code> 的链路设计</td>
+<td>迁移</td>
+</tr>
+<tr>
+<td>5.7.1 软件建模</td>
+<td>模型驱动测试</td>
+<td>作业状态机 → 迁移用例表</td>
+<td>运用</td>
+</tr>
+<tr>
+<td>5.7.2 基于模型的测试</td>
+<td>由模型生成用例</td>
+<td>5 条合法 + 7 条非法迁移</td>
+<td>运用</td>
+</tr>
+<tr>
+<td>5.7.3 表驱动编程</td>
+<td>用数据表组织用例</td>
+<td>边界值表、用例分布表</td>
+<td>运用</td>
+</tr>
+<tr>
+<td>5.7.4 持续集成</td>
+<td>每次提交自动构建与测试</td>
+<td>本地 <code>mvn -B test</code> 脚本（未接 CI，如实说明）</td>
+<td>理解 + 部分实践</td>
+</tr>
+<tr>
+<td>5.7.5 测试报告的撰写</td>
+<td>结论可复核</td>
+<td>《JUnit 单元测试说明》17 页</td>
+<td>运用</td>
+</tr>
+</tbody>
+</table>
+<h1 id="section-3">5.2 测试分层：把投入放在「便宜且稳定」的一层</h1>
+<p>测试不是越多越好，而是「每一层测它最擅长的事」。教材讲测试层次时给出的顺序是单元 → 集成 → 系统 → 验收，我在项目里落成四层，并明确每层的成本与产出：</p>
+<p class="figure-marker">[[FIG:img/fig-c5-testpyramid.png::图 5-1 测试分层：57 个用例的分布与成本]]</p>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>层次</th>
+<th>用例数</th>
+<th>测什么</th>
+<th>依赖</th>
+<th>单次成本</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单元 / 协议</td>
+<td>29</td>
+<td>计分、分配、细则校验、路径推导、AI 解析</td>
+<td>无（纯对象或本地桩）</td>
+<td>毫秒级</td>
+</tr>
+<tr>
+<td>服务</td>
+<td>13</td>
+<td>注册的全部规则与提示顺序</td>
+<td>手写内存 DAO</td>
+<td>毫秒级</td>
+</tr>
+<tr>
+<td>集成</td>
+<td>8</td>
+<td>跨层协作、事务、SQL、导出</td>
+<td>内存 H2</td>
+<td>百毫秒级</td>
+</tr>
+<tr>
+<td>界面</td>
+<td>0（人工）</td>
+<td>布局、文案、交互</td>
+<td>无</td>
+<td>人工 10 分钟 / 轮</td>
+</tr>
+</tbody>
+</table>
+<p>一个反直觉的结论：<strong>界面层用例数为 0，是这一章最需要解释的取舍。</strong> Swing 的自动化测试要么引入 AssertJ-Swing 这类额外依赖，要么写大量 <code>java.awt.Robot</code> 脚本；后者依赖屏幕分辨率与焦点，在别人的机器上极不稳定。我把时间投在「业务规则 100% 可测」上，界面用 10 张离屏截图做人工回归（第 7 章详述）。这不是「忘了测」，而是<strong>在课时约束下的一次显式取舍，并且把代价写进了文档</strong>。</p>
+<h1 id="section-4">5.3 单元测试：用例从哪来</h1>
+<p>单元测试的用例不该是「想到一个写一个」。项目里主要用两种方法生成用例：等价类划分与边界值分析，再叠加白盒的分支覆盖。</p>
+<h2 id="section-5">5.3.1 等价类与边界值</h2>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>被测规则</th>
+<th>有效等价类</th>
+<th>无效等价类</th>
+<th>边界值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>提交正文 20~20 000 字</td>
+<td>20、20 000、中间值</td>
+<td>19、20 001、空串</td>
+<td>19 / 20 / 20 000 / 20 001</td>
+</tr>
+<tr>
+<td>评语 10~2 000 字</td>
+<td>10、2 000</td>
+<td>9、2 001</td>
+<td>9 / 10 / 2 000 / 2 001</td>
+</tr>
+<tr>
+<td>权重合计 = 100</td>
+<td>100</td>
+<td>99、101、0</td>
+<td>99 / 100 / 101</td>
+</tr>
+<tr>
+<td>每份评审人数 N ≤ 提交数-1</td>
+<td>N = 1、N = size-1</td>
+<td>N = size、N = 0</td>
+<td>size-1 / size</td>
+</tr>
+<tr>
+<td>账号 <code>[A-Za-z0-9_]{4,20}</code></td>
+<td>4 位、20 位</td>
+<td>3 位、21 位、含 <code>-</code>、含中文</td>
+<td>3 / 4 / 20 / 21</td>
+</tr>
+<tr>
+<td>附件 ≤ 10 MB</td>
+<td>10 MB</td>
+<td>10 MB + 1 B、0 B</td>
+<td>边界上下各一例</td>
+</tr>
+<tr>
+<td>附件类型白名单</td>
+<td><code>.pdf</code>、<code>.docx</code>、<code>.zip</code></td>
+<td><code>.exe</code>、无扩展名</td>
+<td>允许 / 拒绝各一类</td>
+</tr>
+<tr>
+<td>互评时段</td>
+<td>开始 &lt; 截止</td>
+<td>开始 ≥ 截止、未开放、已截止</td>
+<td>三个方向各一例</td>
+</tr>
+</tbody>
+</table>
+<p>这张表直接变成了用例清单。以 <code>RandomRingAllocatorTest</code> 为例，5 个用例里有 2 个来自边界：<code>N = 提交数 - 1</code> 恰好是「不自评」能成立的最大值，<code>N = 提交数</code> 则必须被拒绝。</p>
+<h2 id="section-6">5.3.2 测试替身：三种，各有各的边界</h2>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>替身类型</th>
+<th>用在哪</th>
+<th>实现方式</th>
+<th>为什么不用真实依赖</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>手写内存 DAO</td>
+<td><code>AuthServiceTest</code> 13 例</td>
+<td>实现 <code>UserDao</code> 接口，用 <code>Map&lt;Long, User&gt;</code> 存</td>
+<td>注册规则与 SQL 无关；真实库会让用例变慢且互相污染</td>
+</tr>
+<tr>
+<td>本地 HTTP 桩</td>
+<td><code>AiSuggestionProviderTest</code> 11 例</td>
+<td>JDK 自带 <code>com.sun.net.httpserver.HttpServer</code>，按路径返回预设 JSON</td>
+<td>不联网、不消耗额度、可精确构造 401/402/429/超时</td>
+</tr>
+<tr>
+<td>内存 H2</td>
+<td><code>WorkflowIntegrationTest</code> 8 例</td>
+<td><code>jdbc:h2:mem:...;MODE=MySQL</code> + 同一份 DDL</td>
+<td>验证真实 SQL 与事务，但不依赖本机 MySQL</td>
+</tr>
+<tr>
+<td>内存 H2 + <code>@TempDir</code></td>
+<td><code>AttachmentAndReviewWindowTest</code> 7 例</td>
+<td>库用内存 H2，附件落 JUnit 临时目录</td>
+<td>附件要真写磁盘才能验证「替换后旧文件被删」，但不能污染 <code>data/</code></td>
+</tr>
+</tbody>
+</table>
+<p>刻意<strong>没有引入 Mockito</strong>。原因不是它不好，而是本项目的依赖边界足够清晰：需要替身的地方只有「DAO 接口」和「HTTP」两类，手写一个 40 行的内存实现比引入一个框架 + 学它的 API 更划算，而且手写实现能顺便验证「接口设计是否真的可替换」。如果依赖图里有大量静态方法、<code>final</code> 类、构造器里 <code>new</code> 具体实现，手写替身会非常痛苦——<strong>那时该反思的是设计，而不是去找更强的 Mock 框架。</strong></p>
+<h2 id="section-7">5.3.3 一个用例的四要素</h2>
+<p>《JUnit 单元测试说明》里每个用例都写成四段：输入与操作、预期与断言、覆盖点、备注。例如计分的「除零」用例：</p>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>项</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输入与操作</td>
+<td>一个维度 <code>min = max = 10</code>，权重 100；打分 10；调用 <code>calculate</code></td>
+</tr>
+<tr>
+<td>预期与断言</td>
+<td>返回 100.0（按满分维度处理），不抛 <code>ArithmeticException</code></td>
+</tr>
+<tr>
+<td>覆盖点</td>
+<td><code>normalize</code> 中 <code>span &lt;= 0</code> 分支（D3 真）</td>
+</tr>
+<tr>
+<td>备注</td>
+<td>修复缺陷 D2；修复前此用例必失败</td>
+</tr>
+</tbody>
+</table>
+<p>四要素的价值在于：<strong>用例名可以改，断言可以改，但「覆盖点」这一栏逼你说清它到底在证明什么。</strong> 没有覆盖点的用例，往往是「跑通了就算过」的凑数用例。</p>
+<h1 id="section-8">5.4 集成策略：自底向上 + 一条端到端主链</h1>
+<p>教材 5.5.2 节列了几种集成策略。纯自顶向下需要大量桩，纯大爆炸定位困难。我选的是混合策略：</p>
+<ol>
+<li><strong>自底向上</strong>：先保证 DAO 在真实 SQL 上正确（<code>AbstractJdbcDao</code> 的模板 + 6 个实现），再往上叠服务；</li>
+<li><strong>一条端到端主链</strong>：<code>WorkflowIntegrationTest</code> 从「教师建课」一路跑到「导出 CSV」，把这条件作为「系统还活着」的底线；</li>
+<li><strong>不做全组合集成</strong>：7 个服务两两组合有 21 对，没有必要全测——大部分组合在端到端链路里已经顺带覆盖。</li>
+</ol>
+<p>8 个集成用例的链路：</p>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>编号</th>
+<th>用例</th>
+<th>覆盖的跨层协作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>I1</td>
+<td>教师建课 → 布置作业（含细则）</td>
+<td><code>CourseService</code> / <code>AssignmentService</code> / 两表同事务</td>
+</tr>
+<tr>
+<td>I2</td>
+<td>发布 → 学生提交 → 校验字数边界</td>
+<td>状态迁移 + <code>SubmissionService</code> + 唯一约束</td>
+</tr>
+<tr>
+<td>I3</td>
+<td>分配互评（N=2，4 份提交）</td>
+<td>分配策略 + 冲突检测 + 批量写 + 状态隐式迁移</td>
+</tr>
+<tr>
+<td>I4</td>
+<td>学生打分 → 总分由策略计算</td>
+<td><code>ReviewService</code> + <code>ScoreCalculator</code> + 两表同事务</td>
+</tr>
+<tr>
+<td>I5</td>
+<td>重复提交互评被拒绝</td>
+<td>任务状态校验 + 唯一约束兜底</td>
+</tr>
+<tr>
+<td>I6</td>
+<td>统计平均 / 最高 / 最低</td>
+<td>聚合 SQL + 读模型</td>
+</tr>
+<tr>
+<td>I7</td>
+<td>正则过滤 + 组合条件</td>
+<td><code>SubmissionFilter</code> + <code>RegexTextMatcher</code></td>
+</tr>
+<tr>
+<td>I8</td>
+<td>导出 CSV 表头与行数</td>
+<td><code>CsvWriter</code> + BOM + 统计服务</td>
+</tr>
+</tbody>
+</table>
+<p class="figure-marker">[[FIG:img/fig-4-4-sequence-review.png::图 5-2 顺序图：学生提交一次互评（集成测试覆盖的调用链）]]</p>
+<p>另有 <code>AttachmentAndReviewWindowTest</code> 的 7 个用例，走的是「附件 + 时段」这条新的横切链路： 教师发布作业文档 → 学生提交文档 → 分配后评审人能看到附件 → 未到开放时间不能打分 → 窗口内可打分 → 截止后拒绝 → 互评开始后改细则被拒。 它同样跑在内存 H2 上，只是附件真的写进临时目录，因此能断言「替换附件后旧文件已删除」这类文件系统事实。</p>
+<p>这张顺序图是集成测试的「地图」：I4 对应图中的第 5~11 步，I5 对应「任务已完成则拒绝」的分支。<strong>图与用例能对上，说明集成测试测的是设计里的协作，而不是一堆零散方法。</strong></p>
+<p>一个真实收获：I3 最初失败，报「任务数为 0」。定位后发现过滤器把「已提交」状态写成了 <code>PUBLISHED</code>（应为 <code>SUBMITTED</code> 的语义），而这个错误在单元测试里测不出来——单元测试用的是构造出来的对象，不走 SQL 查询。<strong>集成测试发现的往往不是「算错了」，而是「接缝没对上」：字段名、状态值、事务边界、null 约定。</strong></p>
+<h1 id="section-9">5.5 回归测试：与重构绑定</h1>
+<p>教材 5.5.3 节讲回归测试。项目里它不是一个阶段，而是一个<strong>动作纪律</strong>：第 6 章的 8 个重构点，每完成一个就跑一次全量 57 例。</p>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>重构点</th>
+<th>回归结果</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1 计分抽策略</td>
+<td>57/57</td>
+<td>用同一组输入对比新旧实现，总分都是 82.5</td>
+</tr>
+<tr>
+<td>R2 分配改环状</td>
+<td>57/57</td>
+<td>固定种子下任务列表逐条相同</td>
+</tr>
+<tr>
+<td>R3 状态改表驱动</td>
+<td>57/57</td>
+<td>非法迁移用例仍被拒绝，提示文案变化</td>
+</tr>
+<tr>
+<td>R4 过滤改表驱动</td>
+<td>57/57</td>
+<td>组合条件结果与旧实现一致</td>
+</tr>
+<tr>
+<td>R5 DAO 抽模板</td>
+<td>57/57</td>
+<td>集成测试全链路通过，覆盖率 85.2%</td>
+</tr>
+<tr>
+<td>R6 布局重构</td>
+<td>57/57 + 截图</td>
+<td>逻辑无关，靠截图比对</td>
+</tr>
+<tr>
+<td>R7 样式收敛</td>
+<td>57/57 + 截图</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>R8 读模型</td>
+<td>57/57</td>
+<td>列表字段与旧版一致</td>
+</tr>
+</tbody>
+</table>
+<p>回归集不是「所有用例都留着」。有三类用例被明确保留为<strong>永久回归项</strong>：边界值（19/20/20 000/20 001）、约束（不自评 / 不重复 / 唯一约束）、协议异常（401/402/429/非 JSON）。它们对应的是「最容易在改动中被悄悄破坏」的性质，而 UI 文案类的断言则允许随需求调整。</p>
+<h1 id="section-10">5.6 基于模型的测试：用状态机生成用例</h1>
+<p>教材 5.7.2 节讲基于模型的测试。项目里有一个天然的模型：作业状态机（4 状态 / 5 条合法迁移）。手工设计用例时，人很容易只测「合法路径」，而把「非法迁移」漏掉——偏偏后者才是最容易出 bug 的地方。</p>
+<p>做法是把状态机写成一张表，然后用它生成全部「当前状态 × 目标状态」组合（4 × 4 = 16 种，去掉 4 个「不变」组合后 12 种）：</p>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>当前 \ 目标</th>
+<th>DRAFT</th>
+<th>PUBLISHED</th>
+<th>ALLOCATED</th>
+<th>CLOSED</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DRAFT</td>
+<td>—（不变）</td>
+<td>合法</td>
+<td>非法</td>
+<td>非法</td>
+</tr>
+<tr>
+<td>PUBLISHED</td>
+<td>合法（撤回）</td>
+<td>—（不变）</td>
+<td>非法（隐式迁移）</td>
+<td>合法（结束）</td>
+</tr>
+<tr>
+<td>ALLOCATED</td>
+<td>非法</td>
+<td>非法</td>
+<td>—（不变）</td>
+<td>合法（结束互评）</td>
+</tr>
+<tr>
+<td>CLOSED</td>
+<td>非法</td>
+<td>非法</td>
+<td>非法</td>
+<td>—（终态）</td>
+</tr>
+</tbody>
+</table>
+<p>这张表的价值有三点：</p>
+<ol>
+<li><strong>穷尽性</strong>。12 种迁移全部有用例，5 合法 + 7 非法，一个不漏；</li>
+<li><strong>可维护性</strong>。将来加「已归档」状态，只需在表里加一行一列，用例清单随之扩展；</li>
+<li><strong>可解释性</strong>。评审问「非法迁移测了吗」，可以直接给出这张表，而不是翻代码找 <code>assertThrows</code>。</li>
+</ol>
+<p><code>PUBLISHED → ALLOCATED</code> 被标为「非法（隐式迁移）」是一个设计细节：这个迁移只能由分配服务在成功写入任务后触发，教师不能直接点按钮跳过去。<strong>模型不仅生成了用例，还帮我把「谁能触发哪个迁移」这条权限规则显式化了。</strong></p>
+<h1 id="section-11">5.7 表驱动编程在测试中的用法</h1>
+<p>教材 5.7.3 节提到「执行函数名符号串的表驱动编程」。项目里没有做「按名字反射调用」那么重的机制，但用了同一思想的轻量版本：<strong>把测试数据抽成表，用同一个测试方法遍历。</strong></p>
+<pre class="code-block">@ParameterizedTest(name = "正文字数 {0} 应被{1}")
+@CsvSource({
+        "19,    拒绝",
+        "20,    接受",
+        "20000, 接受",
+        "20001, 拒绝"
+})
+void validatesContentLength(int length, String expected) {
+    String content = "字".repeat(length);
+    if (expected.equals("接受")) {
+        assertDoesNotThrow(() -&gt; submissionService.validateContent(content));
+    } else {
+        assertThrows(ValidationException.class,
+                () -&gt; submissionService.validateContent(content));
+    }
+}</pre>
+<p>数据与逻辑分离后，新增一个边界只需在 <code>@CsvSource</code> 里加一行。这和第 4 章的生产代码表驱动是同一个思路：<strong>能写成数据的规则，就不要写成控制流。</strong></p>
+<p>不过要说明：项目最终交付的 57 例中以独立 <code>@Test</code> 方法为主，参数化只用在边界值这类「同一逻辑、多组数据」的场景。原因是独立方法 + <code>@DisplayName</code> 在测试报告里可读性更好，评审能一眼看出「测了哪条规则」；参数化更适合数据量大、规则单一的场合。<strong>两种写法没有高下，取决于报告的读者是谁。</strong></p>
+<h1 id="section-12">5.8 持续集成：没有 CI 服务器时怎么办</h1>
+<p>教材 5.7.4 节讲持续集成。诚实地说：<strong>本项目没有接 CI 服务器</strong>（Jenkins / GitHub Actions 都没配），原因有两点：交付形态是桌面程序 + 本地数据库，没有远程构建环境；课程作业的提交物是代码与文档，不涉及持续部署。</p>
+<p>替代做法是把「CI 的动作」固化成一条命令和一个脚本：</p>
+<pre class="code-block">mvn -B clean test                                    # 编译 + 全量测试
+mvn -B test -Dtest=ScoreCalculatorTest               # 单类
+mvn -B org.jacoco:jacoco-maven-plugin:prepare-agent test jacoco:report</pre>
+<p><code>mvn -B</code>（批处理模式）是为了让输出可粘贴进报告；<code>clean</code> 是为了避免增量编译掩盖「删了类但还有旧 class」的问题。这三条命令写在 README 里，每次改完代码执行第一条，绿了才提交——<strong>这其实就是 CI 的纪律，只是触发者是人不服务器。</strong></p>
+<p>如果要把这件事做完整，接入 GitHub Actions 只需要一个文件，我在文档里留了具体写法：</p>
+<pre class="code-block">name: build
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - run: mvn -B clean test</pre>
+<p>这段 YAML 没有实际运行过，所以我把它标为「待验证的设想」，而不是「已实现的能力」。<strong>没有执行过的验证，不算验证</strong>——这条标准在《项目设计文档》第 10.8 节讨论「可删除性」时还会再出现一次。</p>
+<h1 id="section-13">5.9 测试报告：写给谁看</h1>
+<p>教材 5.7.5 节讲测试报告的撰写。我的理解是：测试报告有四个读者，每人关心的东西不同。</p>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>读者</th>
+<th>关心什么</th>
+<th>报告里对应的部分</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>评审 / 教师</td>
+<td>测了多少、过没过、覆盖了什么</td>
+<td>执行结果表、用例分布表、覆盖率表</td>
+</tr>
+<tr>
+<td>未来的自己</td>
+<td>这个用例为什么这么写、当时在防什么</td>
+<td>每个用例的「覆盖点」与「备注」</td>
+</tr>
+<tr>
+<td>接手代码的人</td>
+<td>改这里要跑哪些用例</td>
+<td>按包/类索引的用例清单</td>
+</tr>
+<tr>
+<td>答辩时的自己</td>
+<td>被问「凭什么说测过了」时的证据</td>
+<td>命令、原始输出、JaCoCo 数字</td>
+</tr>
+</tbody>
+</table>
+<p>完整报告是配套文档《JUnit 单元测试说明》（16 页），结构是：范围与命题 → 环境 → 运行方式 → 测试设计（等价类 / 边界值 / 白盒分支）→ 八个测试类逐例说明 → 执行结果 → 覆盖率实测 → 缺陷记录 → 局限 → 如何新增一个测试。<strong>它不是「结果的堆砌」，而是「让下一个人能复现并继续写」的操作手册。</strong></p>
+<h1 id="section-14">5.10 达到的效果</h1>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>效果</th>
+<th>证据</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全量测试稳定通过</td>
+<td><code>mvn -B test</code></td>
+<td><code>Tests run: 57, Failures: 0, Errors: 0</code></td>
+</tr>
+<tr>
+<td>执行成本低</td>
+<td>全量一次</td>
+<td>约 4.0 秒（含 H2 建表与 8 个集成用例）</td>
+</tr>
+<tr>
+<td>业务规则覆盖充分</td>
+<td>非界面包行覆盖</td>
+<td>73.8%（JaCoCo 0.8.12）</td>
+</tr>
+<tr>
+<td>关键类覆盖高</td>
+<td>计分 / 分配</td>
+<td>95.0% / 95.7%</td>
+</tr>
+<tr>
+<td>缺陷提前发现</td>
+<td>D1~D5</td>
+<td>5 个，其中 4 个由单测发现</td>
+</tr>
+<tr>
+<td>集成链路可复核</td>
+<td>8 个端到端用例</td>
+<td>建课→提交→分配→打分→统计→导出→删除</td>
+</tr>
+<tr>
+<td>状态迁移穷尽</td>
+<td>12 种迁移</td>
+<td>5 合法 + 7 非法，全部有用例</td>
+</tr>
+</tbody>
+</table>
+<h1 id="section-15">5.11 深层思考</h1>
+<p>第一个体会：<strong>测试的第一价值是「迫使你把规则想清楚」，第二才是「验证代码」。</strong> <code>ScoreCalculatorTest</code> 里那条「权重合计 90 怎么办」的用例，是我在写测试时才想到的业务问题：教师漏填权重时，总分该按 90 归一还是直接偏低？这个问题在写代码时被完全忽略了。测试要求你写出「输入 8.5，期望 85.0」这种精确断言，含糊的「应该对」在这里通不过。<strong>测试是一份必须精确到数值的需求文档。</strong></p>
+<p>第二个体会：<strong>集成测试测的是「接缝」，而接缝的问题永远比算法多。</strong> I3 那次「任务数为 0」，单元测试完全测不出来，因为单元测试不经过 SQL 与状态字段。字段名拼错、状态值不一致、事务边界放错、<code>null</code> 约定不同——这些都不是「算错了」，而是「两块拼不起来」。这也解释了为什么单元测试覆盖率很高、系统仍然可能跑不通。</p>
+<p>第三个体会关于「不测什么」。界面 0% 覆盖、并发未压测、AI 真实调用只在验收脚本里跑一次——这三个「不测」我都写进了局限，而不是藏起来。<strong>一份只讲「测了什么」的报告是不完整的；说清「没测什么、为什么、风险多大」，才是完整的。</strong> 因为读者要判断的不是「你有多努力」，而是「这份软件在什么条件下可信」。</p>
+<p>第四个体会：持续集成的本质不是工具，而是「每次改动都必须有一次全量验证」这条纪律。我没接 CI 服务器，但 8 次重构每次都跑全量，效果上等同于手动 CI。反过来说，如果接了 CI 却允许红灯合并，那只是把「不跑测试」自动化了。<strong>工具能降低纪律的执行成本，但不能替代纪律。</strong></p>
+<h1 id="section-16">5.12 本章自评</h1>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>评分点</th>
+<th>自评</th>
+<th>依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>测试分层是否合理</td>
+<td>好</td>
+<td>四层 + 成本对比 + 界面取舍说明</td>
+</tr>
+<tr>
+<td>用例是否来自设计方法</td>
+<td>好</td>
+<td>等价类/边界值表 + 白盒分支 + 状态机生成</td>
+</tr>
+<tr>
+<td>测试替身是否恰当</td>
+<td>好</td>
+<td>三种替身 + 「为什么不用 Mockito」的论证</td>
+</tr>
+<tr>
+<td>集成策略是否有取舍</td>
+<td>好</td>
+<td>自底向上 + 端到端主链，不做全组合的理由</td>
+</tr>
+<tr>
+<td>回归测试是否与重构绑定</td>
+<td>好</td>
+<td>8 次重构 × 57 例，保留三类永久回归项</td>
+</tr>
+<tr>
+<td>基于模型的测试</td>
+<td>好</td>
+<td>4×4 迁移矩阵，5 合法 + 7 非法</td>
+</tr>
+<tr>
+<td>持续集成</td>
+<td>一般</td>
+<td>有纪律与命令，未接 CI 服务器，YAML 未验证</td>
+</tr>
+<tr>
+<td>不足</td>
+<td>—</td>
+<td>无并发/性能测试；无变异测试验证断言强度</td>
+</tr>
+</tbody>
+</table>
+<h1 id="section-17">5.13 与后续章节的衔接</h1>
+<p>本章建立测试体系，第 6 章用它保护 8 个重构点（「先有测试，再动结构」），第 7 章把「界面不测」的取舍展开为截图回归方案，第 9 章把 JUnit 作为「框架复用」的例子讨论，《项目设计文档》第 10 章则用 11 个协议测试说明如何测试一个「概率系统」的边界。</p>
+<div class="references" aria-label="参考文献">
+<h1 id="section-18">参考文献</h1>
+<ol class="reference-list">
+<li class="reference-item">本课程教材. 第 5 章 软件测试与集成（5.1~5.8）.</li>
+<li class="reference-item">Myers G J, Sandler C, Badgett T. The Art of Software Testing[M]. 3rd ed. Hoboken: Wiley, 2011.</li>
+<li class="reference-item">JUnit Team. JUnit 5 User Guide[EB/OL]. https://junit.org/junit5/docs/current/user-guide/, 2024.</li>
+<li class="reference-item">JaCoCo. Java Code Coverage Library Documentation[EB/OL]. https://www.jacoco.org/jacoco/trunk/doc/, 2024.</li>
+</ol>
+</div>
+</section>
+
+</body>
+</html>

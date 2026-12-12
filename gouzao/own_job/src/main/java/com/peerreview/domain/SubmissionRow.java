@@ -18,10 +18,25 @@ public record SubmissionRow(
         String studentName,
         String content,
         LocalDateTime submittedAt,
-        LocalDateTime updatedAt) {
+        LocalDateTime updatedAt,
+        String attachmentPath,
+        String attachmentName) {
 
     public boolean isEdited() {
         return updatedAt != null && submittedAt != null && !updatedAt.equals(submittedAt);
+    }
+
+    /** 是否附带了作业文档。 */
+    public boolean hasAttachment() {
+        return attachmentPath != null && !attachmentPath.isBlank();
+    }
+
+    /** 附件列展示文字。 */
+    public String attachmentLabel() {
+        if (!hasAttachment()) {
+            return "—";
+        }
+        return attachmentName == null || attachmentName.isBlank() ? "附件" : attachmentName;
     }
 
     /** 匿名场景下的展示名。 */

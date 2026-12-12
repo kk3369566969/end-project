@@ -11,7 +11,10 @@ import org.apache.lucene.analysis.tokenattributes.CharTermAttribute;
 import org.apache.lucene.document.Document;
 import org.apache.lucene.index.DirectoryReader;
 import org.apache.lucene.index.IndexReader;
+import org.apache.lucene.index.MultiTerms;
 import org.apache.lucene.index.Term;
+import org.apache.lucene.index.Terms;
+import org.apache.lucene.index.TermsEnum;
 import org.apache.lucene.queryparser.classic.MultiFieldQueryParser;
 import org.apache.lucene.queryparser.classic.QueryParser;
 import org.apache.lucene.search.BooleanClause;
@@ -31,12 +34,16 @@ import org.apache.lucene.search.WildcardQuery;
 import org.apache.lucene.search.similarities.BM25Similarity;
 import org.apache.lucene.store.Directory;
 import org.apache.lucene.store.FSDirectory;
+import org.apache.lucene.util.BytesRef;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -446,6 +453,121 @@ public final class SearchService implements AutoCloseable {
             // 分析失败时返回已收集的词项
         }
         return tokens;
+    }
+
+    /**
+     * 首页示例查询词：从索引标题（不足则用正文）里挑高频词，让示例跟着语料走。
+     *
+     * <p>把示例写死成「倒排索引 / 中文分词」这类词，会导致换一套语料后每个示例都零命中，
+     * 看起来像“引擎只认得这几个词”。改为从当前索引取词后，技术语料给出技术词，
+     * 日用语料给出新闻与生活主题词，示例与实际可检索范围始终一致。
+     */
+    public List<String> examples(int limit) {
+        List<String> picked = new ArrayList<>();
+        if (manager == null || limit <= 0) {
+            return picked;
+        }
+        IndexSearcher s = null;
+        try {
+            s = manager.acquire();
+            // 出现在超过 1/5 文档里的词，多半是站点名、栏目标签这类"满站通用词"，
+            // 拿去当示例只会搜出一堆列表页，所以设个文档频率上限。
+            int maxDf = Math.max(3, s.getIndexReader().numDocs() / 5);
+            for (String field : new String[]{IndexSchema.TITLE, IndexSchema.CONTENT}) {
+                Map<String, Integer> freq = new HashMap<>();
+                Terms terms = MultiTerms.getTerms(s.getIndexReader(), field);
+                if (terms != null) {
+                    TermsEnum te = terms.iterator();
+                    BytesRef cur;
+                    while ((cur = te.next()) != null) {
+                        String w = cur.utf8ToString();
+                        int df = te.docFreq();
+                        if (df <= maxDf && isExampleWord(w)) {
+                            // 取两个字段里较大的文档频率，而不是相加：
+                            // 正文长、词频天然高，相加会把「发布」这类泛词推到最前面
+                            freq.merge(w, df, Math::max);
+                        }
+                    }
+                }
+                List<String> sorted = new ArrayList<>(freq.keySet());
+                // 至少出现在 3 篇里，避免「孤例 / 错字」；再按文档频率降序取前几个。
+                // 频率上限（maxDf）与黑名单已过滤掉站点名、栏目名这类满站通用词。
+                sorted.removeIf(w -> freq.get(w) < 3);
+                sorted.sort((a, b) -> {
+                    int c = Integer.compare(freq.get(b), freq.get(a));
+                    if (c != 0) {
+                        return c;
+                    }
+                    int d = a.length() - b.length();
+                    return d != 0 ? d : a.compareTo(b);
+                });
+                for (String w : sorted) {
+                    if (picked.size() >= limit) {
+                        break;
+                    }
+                    if (!picked.contains(w)) {
+                        picked.add(w);
+                    }
+                }
+                if (picked.size() >= limit) {
+                    break;
+                }
+            }
+        } catch (IOException ignored) {
+            // 取词失败不影响检索，前端会退回默认示例
+        } finally {
+            if (s != null) {
+                try {
+                    manager.release(s);
+                } catch (IOException ignored) {
+                }
+            }
+        }
+        return picked;
+    }
+
+    /** 常见虚词与泛化词，作示例词没有区分度，直接跳过。 */
+    private static final Set<String> EXAMPLE_STOP = new HashSet<>(List.of(
+            "的", "了", "和", "是", "在", "有", "我", "你", "他", "她", "它", "这", "那",
+            "不", "也", "就", "都", "而", "及", "与", "或", "一个", "我们", "你们", "他们",
+            "什么", "可以", "如何", "为什么", "这个", "那个", "没有", "已经", "以及", "但是",
+            "因为", "所以", "如果", "还是", "就是", "不是", "这样", "那样", "一些", "很多",
+            "非常", "当然", "其实", "目前", "现在", "今天", "昨天", "明天", "自己", "时候",
+            "问题", "方面", "情况", "工作", "生活", "方式", "方法", "内容", "相关", "进行",
+            "通过", "表示", "认为", "这些", "那些", "其中", "关于", "对于", "由于", "然后",
+            "同时", "其他", "以后", "以前", "之后", "之前", "以上", "以下", "起来", "出来",
+            "下来", "过去", "一直", "一定", "可能", "应该", "需要", "提供", "包括", "主要",
+            "重要", "不同", "各种", "一般", "更加", "越来越", "第一", "第二", "第三",
+            // 站点模板与栏目名：标题普遍带「- 新浪新闻」「果壳 科技有意思」这类后缀
+            "新浪", "新浪网", "新浪新闻", "新闻", "滚动", "滚动新闻", "果壳", "科技", "有意思",
+            "首页", "中心", "视频", "图片", "专题", "直播", "评论", "网友", "记者", "报道",
+            "中国", "美国", "世界", "国际", "国内", "社会", "最新", "热门", "推荐", "更多",
+            "点击", "查看", "阅读", "全文", "来源", "编辑", "责任编辑", "原标题",
+            // 新闻稿里的套话动词/名词：能搜到，但作为示例没有区分度
+            "发布", "举行", "召开", "亮相", "人士", "人民", "即将", "周刊", "周年", "地区",
+            "表示", "指出", "强调", "介绍", "宣布", "记者", "消息", "报道", "进行", "活动",
+            "一致", "仍然", "优先", "位置", "加入", "回应", "进一步", "不断", "持续", "全面",
+            "积极", "有效", "充分", "基本", "明显", "普遍", "突出", "深入", "完成", "实现"));
+
+    private static boolean isExampleWord(String w) {
+        if (w == null) {
+            return false;
+        }
+        boolean ascii = w.chars().allMatch(c -> c < 128);
+        // 英文词要 3 个字母以上（"bm""or" 这类是分词碎片），中文词 2~6 字
+        if (ascii ? (w.length() < 3 || w.length() > 12) : (w.length() < 2 || w.length() > 6)) {
+            return false;
+        }
+        if (EXAMPLE_STOP.contains(w)) {
+            return false;
+        }
+        for (int i = 0; i < w.length(); i++) {
+            char c = w.charAt(i);
+            if (!Character.isLetterOrDigit(c)) {
+                return false;
+            }
+        }
+        return !Character.isDigit(w.charAt(0));
     }
 
     public Stats stats() {

@@ -1,6 +1,7 @@
 package com.peerreview.service;
 
 import com.peerreview.common.AppLogger;
+import com.peerreview.common.FileStore;
 import com.peerreview.common.Text;
 import com.peerreview.common.ValidationException;
 import com.peerreview.dao.AssignmentDao;
@@ -15,6 +16,7 @@ import com.peerreview.domain.RubricItem;
 import com.peerreview.domain.RubricValidator;
 import com.peerreview.domain.User;
 
+import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.EnumMap;
 import java.util.List;
@@ -76,6 +78,15 @@ public final class AssignmentService {
 
     /** 新建作业（默认草稿状态）。 */
     public Assignment create(User teacher, long courseId, Assignment draft) {
+        return create(teacher, courseId, draft, null);
+    }
+
+    /**
+     * 新建作业，可同时附带教师发布的作业文档。
+     *
+     * @param attachment 教师选择的本地文件；为空表示不发布附件
+     */
+    public Assignment create(User teacher, long courseId, Assignment draft, Path attachment) {
         requireTeacher(teacher);
         Course course = courseDao.findById(courseId)
                 .orElseThrow(() -> new ValidationException("课程不存在"));
@@ -86,21 +97,75 @@ public final class AssignmentService {
         draft.setCourseId(courseId);
         draft.setStatus(AssignmentStatus.DRAFT);
         draft.setCreatedAt(LocalDateTime.now());
-        long id = assignmentDao.insert(draft);
+        FileStore.StoredFile stored = attachment == null ? null : FileStore.save(attachment, "assignments");
+        if (stored != null) {
+            draft.setAttachmentPath(stored.path());
+            draft.setAttachmentName(stored.name());
+        }
+        long id;
+        try {
+            id = assignmentDao.insert(draft);
+        } catch (RuntimeException ex) {
+            if (stored != null) {
+                FileStore.deleteQuietly(stored.path());
+            }
+            throw ex;
+        }
         draft.setId(id);
-        AppLogger.get().info("创建作业：" + draft.getTitle() + "（" + draft.getRubricItems().size() + " 条细则）");
+        AppLogger.get().info("创建作业：" + draft.getTitle() + "（" + draft.getRubricItems().size() + " 条细则"
+                + (stored == null ? "" : "，附件 " + stored.name()) + "）");
         return draft;
     }
 
     public void update(User teacher, Assignment assignment) {
+        update(teacher, assignment, null, false);
+    }
+
+    /**
+     * 修改作业。
+     *
+     * <p>两条硬约束：① 互评开始后评分细则锁定——同一份提交的不同评审必须基于同一套标准，
+     * 否则汇总分不可比；② 附件可替换或移除，旧文件在新记录落库后才删除。</p>
+     *
+     * @param attachment      新附件；为空表示不改动附件
+     * @param removeAttachment 是否移除已有附件
+     */
+    public void update(User teacher, Assignment assignment, Path attachment, boolean removeAttachment) {
         requireTeacher(teacher);
         Assignment existing = require(assignment.getId());
         if (existing.getCourseId() != assignment.getCourseId()) {
             throw new ValidationException("不能把作业移动到其他课程");
         }
+        if (rubricLocked(existing) && rubricChanged(existing.getRubricItems(), assignment.getRubricItems())) {
+            throw new ValidationException("该作业已进入「" + existing.getStatus().label()
+                    + "」阶段，评分细则已锁定，不能再增删或修改维度");
+        }
         validate(assignment);
-        assignmentDao.update(assignment);
-        AppLogger.get().info("修改作业：" + assignment.getTitle());
+        FileStore.StoredFile stored = attachment == null ? null : FileStore.save(attachment, "assignments");
+        String previous = existing.getAttachmentPath();
+        if (stored != null) {
+            assignment.setAttachmentPath(stored.path());
+            assignment.setAttachmentName(stored.name());
+        } else if (removeAttachment) {
+            assignment.setAttachmentPath(null);
+            assignment.setAttachmentName(null);
+        } else {
+            assignment.setAttachmentPath(previous);
+            assignment.setAttachmentName(existing.getAttachmentName());
+        }
+        try {
+            assignmentDao.update(assignment);
+        } catch (RuntimeException ex) {
+            if (stored != null) {
+                FileStore.deleteQuietly(stored.path());
+            }
+            throw ex;
+        }
+        if (previous != null && !previous.equals(assignment.getAttachmentPath())) {
+            FileStore.deleteQuietly(previous);
+        }
+        AppLogger.get().info("修改作业：" + assignment.getTitle()
+                + (stored == null ? "" : "（附件更新为 " + stored.name() + "）"));
     }
 
     /** 状态流转，非法流转（如草稿直接关闭）会被拒绝。 */
@@ -141,12 +206,39 @@ public final class AssignmentService {
         if (assignment.getReviewersPerSubmission() < 1 || assignment.getReviewersPerSubmission() > 10) {
             throw new ValidationException("每份作业的评审人数应在 1 ~ 10 之间");
         }
+        if (assignment.getReviewStartAt() != null && assignment.getReviewDeadline() != null
+                && !assignment.getReviewDeadline().isAfter(assignment.getReviewStartAt())) {
+            throw new ValidationException("互评截止时间必须晚于互评开始时间");
+        }
         validateRubric(assignment.getRubricItems());
     }
 
     /** 细则校验委托给领域校验器，保证界面、服务与测试共用同一套规则。 */
     public void validateRubric(List<RubricItem> items) {
         RubricValidator.validate(items);
+    }
+
+    /** 互评任务生成后细则即锁定；草稿与开放提交阶段仍可调整。 */
+    private boolean rubricLocked(Assignment assignment) {
+        return assignment.getStatus() == AssignmentStatus.ALLOCATED
+                || assignment.getStatus() == AssignmentStatus.CLOSED;
+    }
+
+    private boolean rubricChanged(List<RubricItem> before, List<RubricItem> after) {
+        if (before.size() != after.size()) {
+            return true;
+        }
+        for (int i = 0; i < before.size(); i++) {
+            RubricItem left = before.get(i);
+            RubricItem right = after.get(i);
+            if (!left.getName().equals(right.getName())
+                    || left.getWeight() != right.getWeight()
+                    || Math.abs(left.getMinScore() - right.getMinScore()) > 1e-9
+                    || Math.abs(left.getMaxScore() - right.getMaxScore()) > 1e-9) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void requireTeacher(User user) {

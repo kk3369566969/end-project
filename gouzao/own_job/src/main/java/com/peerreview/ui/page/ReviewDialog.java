@@ -3,6 +3,8 @@ package com.peerreview.ui.page;
 import com.peerreview.AppContext;
 import com.peerreview.ai.AiAdoption;
 import com.peerreview.ai.SuggestionRequest;
+import com.peerreview.common.Dates;
+import com.peerreview.common.FileStore;
 import com.peerreview.common.Text;
 import com.peerreview.domain.Assignment;
 import com.peerreview.domain.Review;
@@ -110,10 +112,19 @@ public final class ReviewDialog extends JDialog {
                 assignment.isAnonymous() ? Theme.PRIMARY_SOFT : Theme.NEUTRAL_SOFT));
         row.add(Ui.stretch());
 
+        if (assignment.hasAttachment()) {
+            FlatButton assignmentDoc = Ui.ghost("作业文档").compact();
+            assignmentDoc.setToolTipText("打开教师发布的作业文档：" + assignment.getAttachmentName());
+            assignmentDoc.addActionListener(event -> openAttachment(assignment.getAttachmentPath()));
+            row.add(assignmentDoc);
+        }
+
         String author = assignment.isAnonymous() ? "匿名同学" : task.authorLabel();
         header.add(row);
         header.add(Ui.muted(task.courseName() + " · " + author
-                + " · 计分方式：" + assignment.getScoringMode().label()));
+                + " · 计分方式：" + assignment.getScoringMode().label()
+                + (assignment.getReviewDeadline() == null ? ""
+                : " · 互评截止 " + Dates.format(assignment.getReviewDeadline()))));
         return header;
     }
 
@@ -133,6 +144,12 @@ public final class ReviewDialog extends JDialog {
 
         StackPanel header = Ui.row(8);
         header.add(Ui.boldLabel("作业正文"));
+        if (task.hasAttachment()) {
+            FlatButton submissionDoc = Ui.secondary("提交附件：" + task.attachmentLabel()).compact();
+            submissionDoc.setToolTipText("打开被评学生提交的文档");
+            submissionDoc.addActionListener(event -> openAttachment(task.attachmentPath()));
+            header.add(submissionDoc);
+        }
         header.add(Ui.stretch());
         header.add(Ui.hint(Text.countVisibleChars(task.content()) + " 字"));
 
@@ -347,6 +364,14 @@ public final class ReviewDialog extends JDialog {
     }
 
     /** 采纳 AI 草稿：只负责填控件，不负责提交——学生仍要自己核对再点「提交互评」。 */
+    private void openAttachment(String path) {
+        try {
+            FileStore.open(path);
+        } catch (RuntimeException ex) {
+            Dialogs.error(this, ex);
+        }
+    }
+
     private void applyAdoption(AiAdoption adoption) {
         if (adoption.hasComment()) {
             commentArea.setText(adoption.comment());

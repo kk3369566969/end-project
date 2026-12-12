@@ -139,6 +139,14 @@ public abstract class AbstractJdbcDao {
         }
     }
 
+    protected static void setNullableString(PreparedStatement ps, int index, String value) throws SQLException {
+        if (value == null || value.isBlank()) {
+            ps.setString(index, null);
+        } else {
+            ps.setString(index, value);
+        }
+    }
+
     protected static LocalDateTime readDateTime(ResultSet rs, String column) throws SQLException {
         Timestamp timestamp = rs.getTimestamp(column);
         return timestamp == null ? null : timestamp.toLocalDateTime();

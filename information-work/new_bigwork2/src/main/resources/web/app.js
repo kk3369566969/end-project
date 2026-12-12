@@ -9,7 +9,8 @@
     { code: 'fuzzy', label: '模糊', tip: '编辑距离容错，适合错别字与近形词' }
   ];
 
-  const EXAMPLES = ['倒排索引', '中文分词', '网页快照', '布尔查询', '相关性排序'];
+  // 示例词由服务端按当前语料生成（/api/examples）；这里只是取不到时的兜底
+  const FALLBACK_EXAMPLES = ['中文检索', '搜索引擎', '网页抓取'];
   const PAGE_SIZE = 10;
 
   const state = { q: '', mode: 'auto', page: 1, and: false };
@@ -72,14 +73,20 @@
       state.mode === 'auto' || state.mode === 'fuzzy' ? '' : 'none';
   }
 
-  function renderExamples() {
+  function renderExamples(words) {
+    const list = (words && words.length) ? words : FALLBACK_EXAMPLES;
+    // 重复调用（先兜底、再拿到真实示例）时替换，而不是叠加
+    const old = document.getElementById('exampleChips');
+    if (old) old.remove();
+
     const wrap = document.createElement('div');
+    wrap.id = 'exampleChips';
     wrap.className = 'hero-meta';
     wrap.style.marginTop = '10px';
     const label = document.createElement('span');
     label.textContent = '试试：';
     wrap.appendChild(label);
-    EXAMPLES.forEach((e) => {
+    list.forEach((e) => {
       const a = document.createElement('a');
       a.href = 'javascript:void 0';
       a.textContent = e;
@@ -91,6 +98,16 @@
       wrap.appendChild(a);
     });
     $('heroMeta').parentNode.insertBefore(wrap, $('heroMeta'));
+  }
+
+  /** 示例词跟着语料走：技术语料给技术词，日常语料给生活词。 */
+  function loadExamples() {
+    fetch('/api/examples')
+      .then((r) => r.json())
+      .then((d) => {
+        if (d && Array.isArray(d.words) && d.words.length) renderExamples(d.words);
+      })
+      .catch(() => {});
   }
 
   // ------------------------------------------------------------------ 检索
@@ -415,6 +432,7 @@
   readUrl();
   renderAllModes();
   renderExamples();
+  loadExamples();
   loadStats();
   if (location.hash === '#stats') toggleDrawer(true);
 

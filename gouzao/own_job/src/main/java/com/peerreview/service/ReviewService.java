@@ -1,6 +1,7 @@
 package com.peerreview.service;
 
 import com.peerreview.common.AppLogger;
+import com.peerreview.common.Dates;
 import com.peerreview.common.RegexTextMatcher;
 import com.peerreview.common.Text;
 import com.peerreview.common.ValidationException;
@@ -101,6 +102,14 @@ public final class ReviewService {
             throw new ValidationException("该互评任务已完成，不能重复提交");
         }
         Assignment assignment = assignmentOf(task.getAssignmentId());
+        LocalDateTime now = LocalDateTime.now();
+        if (!assignment.isReviewOpenAt(now)) {
+            throw new ValidationException("互评尚未开放，开放时间：" + Dates.format(assignment.getReviewStartAt()));
+        }
+        if (assignment.isReviewClosedAt(now)) {
+            throw new ValidationException("互评已于 " + Dates.format(assignment.getReviewDeadline())
+                    + " 截止，无法再提交");
+        }
         List<RubricItem> items = assignment.getRubricItems();
         if (items.isEmpty()) {
             throw new ValidationException("该作业尚未配置评分细则");
@@ -119,7 +128,6 @@ public final class ReviewService {
         }
 
         double total = ScoreCalculators.of(assignment.getScoringMode()).calculate(items, safeScores);
-        LocalDateTime now = LocalDateTime.now();
 
         Review review = new Review();
         review.setTaskId(taskId);

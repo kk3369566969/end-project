@@ -2,6 +2,7 @@ package com.peerreview.ui.page;
 
 import com.peerreview.AppContext;
 import com.peerreview.common.Dates;
+import com.peerreview.common.FileStore;
 import com.peerreview.common.Text;
 import com.peerreview.common.ValidationException;
 import com.peerreview.domain.Assignment;
@@ -19,6 +20,7 @@ import javax.swing.BorderFactory;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
+import javax.swing.JFileChooser;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -29,12 +31,14 @@ import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
+import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.DefaultTableModel;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Window;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -57,6 +61,9 @@ public final class AssignmentEditorDialog extends JDialog {
 
     private final JTextField titleField = Ui.field("如 实验一：模块化设计与实现", 24);
     private final JTextField deadlineField = Ui.field("yyyy-MM-dd HH:mm，留空表示不限制", 24);
+    private final JTextField reviewStartField = Ui.field("yyyy-MM-dd HH:mm，留空表示分配后立即开放", 24);
+    private final JTextField reviewDeadlineField = Ui.field("yyyy-MM-dd HH:mm，留空表示不限截止", 24);
+    private final JLabel attachmentLabel = Ui.muted("未选择文件（支持 doc/docx/pdf/txt/zip，10 MB 以内）");
     private final JSpinner reviewersSpinner = Ui.spinner(1, 10, 1, 2);
     private final JComboBox<Choice<ScoringMode>> modeCombo = Ui.combo(
             Arrays.stream(ScoringMode.values()).map(mode -> Choice.of(mode.label(), mode)).toList());
@@ -67,6 +74,9 @@ public final class AssignmentEditorDialog extends JDialog {
     private final JTable rubricTable;
 
     private Assignment result;
+    private Path attachmentToSave;
+    private boolean attachmentCleared;
+    private final boolean rubricLocked;
 
     private AssignmentEditorDialog(Window owner, AppContext context, User teacher, long courseId, Assignment assignment) {
         super(owner, assignment == null ? "新建作业" : "编辑作业", ModalityType.APPLICATION_MODAL);
@@ -74,11 +84,14 @@ public final class AssignmentEditorDialog extends JDialog {
         this.teacher = teacher;
         this.courseId = courseId;
         this.editing = assignment;
+        this.rubricLocked = assignment != null
+                && (assignment.getStatus() == AssignmentStatus.ALLOCATED
+                || assignment.getStatus() == AssignmentStatus.CLOSED);
 
         rubricModel = new DefaultTableModel(RUBRIC_HEADERS, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
-                return true;
+                return !rubricLocked;
             }
         };
         rubricTable = Ui.editableTable(rubricModel);
@@ -89,6 +102,13 @@ public final class AssignmentEditorDialog extends JDialog {
         } else {
             titleField.setText(assignment.getTitle());
             deadlineField.setText(assignment.getDeadline() == null ? "" : Dates.format(assignment.getDeadline()));
+            reviewStartField.setText(assignment.getReviewStartAt() == null ? ""
+                    : Dates.format(assignment.getReviewStartAt()));
+            reviewDeadlineField.setText(assignment.getReviewDeadline() == null ? ""
+                    : Dates.format(assignment.getReviewDeadline()));
+            attachmentLabel.setText(assignment.hasAttachment()
+                    ? "当前附件：" + assignment.getAttachmentName()
+                    : "未选择文件（支持 doc/docx/pdf/txt/zip，10 MB 以内）");
             reviewersSpinner.setValue(assignment.getReviewersPerSubmission());
             selectMode(assignment.getScoringMode());
             anonymousBox.setSelected(assignment.isAnonymous());
@@ -144,8 +164,15 @@ public final class AssignmentEditorDialog extends JDialog {
         form.add(fill(titleField));
         form.add(Ui.gap(0, 14));
 
-        form.add(fieldLabel("截止时间"));
+        form.add(fieldLabel("截止时间（提交）"));
         form.add(fill(deadlineField));
+        form.add(Ui.gap(0, 14));
+
+        JPanel reviewTimeRow = Ui.row(18);
+        reviewTimeRow.add(timeBlock("互评开始时间（可空）", reviewStartField));
+        reviewTimeRow.add(timeBlock("互评截止时间（可空）", reviewDeadlineField));
+        reviewTimeRow.add(Ui.stretch());
+        form.add(reviewTimeRow);
         form.add(Ui.gap(0, 14));
 
         JPanel options = Ui.row(18);
@@ -164,6 +191,24 @@ public final class AssignmentEditorDialog extends JDialog {
         descriptionScroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
         descriptionScroll.getViewport().setBackground(Color.WHITE);
         form.add(descriptionScroll);
+        form.add(Ui.gap(0, 14));
+
+        form.add(fieldLabel("作业文档（可选）"));
+        JPanel attachmentRow = Ui.row(10);
+        attachmentLabel.setFont(Theme.plain(12));
+        attachmentRow.add(attachmentLabel);
+        attachmentRow.add(Ui.stretch());
+        FlatButton pick = Ui.secondary("选择文件").compact();
+        pick.addActionListener(event -> chooseAttachment());
+        FlatButton clear = Ui.ghost("移除").compact();
+        clear.addActionListener(event -> {
+            attachmentToSave = null;
+            attachmentCleared = true;
+            attachmentLabel.setText("已标记移除，保存后生效");
+        });
+        attachmentRow.add(pick);
+        attachmentRow.add(clear);
+        form.add(attachmentRow);
         form.add(Ui.gap(0, 20));
 
         form.add(buildRubricToolbar());
@@ -192,6 +237,9 @@ public final class AssignmentEditorDialog extends JDialog {
 
         weightLabel.setFont(Theme.bold(12));
         bar.add(weightLabel);
+        if (rubricLocked) {
+            bar.add(Ui.hint("已进入互评阶段，细则已锁定"));
+        }
         bar.add(Ui.stretch());
 
         FlatButton addRow = Ui.secondary("添加维度").compact();
@@ -214,6 +262,9 @@ public final class AssignmentEditorDialog extends JDialog {
         FlatButton balance = Ui.ghost("均分权重").compact();
         balance.addActionListener(event -> distributeWeights());
 
+        addRow.setEnabled(!rubricLocked);
+        removeRow.setEnabled(!rubricLocked);
+        balance.setEnabled(!rubricLocked);
         bar.add(addRow);
         bar.add(removeRow);
         bar.add(balance);
@@ -299,13 +350,13 @@ public final class AssignmentEditorDialog extends JDialog {
         try {
             Assignment draft = collect();
             if (editing == null) {
-                result = context.assignments().create(teacher, courseId, draft);
+                result = context.assignments().create(teacher, courseId, draft, attachmentToSave);
             } else {
                 draft.setId(editing.getId());
                 draft.setCourseId(editing.getCourseId());
                 draft.setStatus(editing.getStatus());
                 draft.setCreatedAt(editing.getCreatedAt());
-                context.assignments().update(teacher, draft);
+                context.assignments().update(teacher, draft, attachmentToSave, attachmentCleared);
                 result = draft;
             }
             dispose();
@@ -319,6 +370,8 @@ public final class AssignmentEditorDialog extends JDialog {
         draft.setTitle(titleField.getText());
         draft.setDescription(descriptionArea.getText());
         draft.setDeadline(Dates.parseOptional(deadlineField.getText(), "截止时间"));
+        draft.setReviewStartAt(Dates.parseOptional(reviewStartField.getText(), "互评开始时间"));
+        draft.setReviewDeadline(Dates.parseOptional(reviewDeadlineField.getText(), "互评截止时间"));
         draft.setAnonymous(anonymousBox.isSelected());
         draft.setReviewersPerSubmission((Integer) reviewersSpinner.getValue());
         draft.setScoringMode(selectedMode());
@@ -329,6 +382,40 @@ public final class AssignmentEditorDialog extends JDialog {
         }
         draft.setRubricItems(collectRubric());
         return draft;
+    }
+
+    private JComponent timeBlock(String label, JTextField field) {
+        JPanel panel = Ui.column(6);
+        JLabel caption = Ui.boldLabel(label);
+        caption.setAlignmentX(Component.LEFT_ALIGNMENT);
+        field.setAlignmentX(Component.LEFT_ALIGNMENT);
+        field.setPreferredSize(new Dimension(230, 34));
+        field.setMaximumSize(new Dimension(260, 34));
+        panel.add(caption);
+        panel.add(field);
+        return panel;
+    }
+
+    private void chooseAttachment() {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("选择作业文档");
+        chooser.setFileFilter(new FileNameExtensionFilter(
+                "文档与压缩包（doc/docx/pdf/txt/md/zip/rar/图片）",
+                "doc", "docx", "pdf", "txt", "md", "rtf", "odt",
+                "xls", "xlsx", "csv", "ppt", "pptx", "zip", "rar", "7z", "png", "jpg", "jpeg", "gif"));
+        if (chooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        Path picked = chooser.getSelectedFile().toPath();
+        try {
+            FileStore.validate(picked);
+            attachmentToSave = picked;
+            attachmentCleared = false;
+            attachmentLabel.setText("已选择：" + picked.getFileName()
+                    + "（" + FileStore.humanSize(picked.toFile().length()) + "）");
+        } catch (RuntimeException ex) {
+            Dialogs.error(this, ex);
+        }
     }
 
     private void selectMode(ScoringMode mode) {

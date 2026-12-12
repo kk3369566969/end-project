@@ -2,6 +2,7 @@ package com.peerreview.ui.page;
 
 import com.peerreview.AppContext;
 import com.peerreview.common.Dates;
+import com.peerreview.common.FileStore;
 import com.peerreview.common.Text;
 import com.peerreview.domain.Assignment;
 import com.peerreview.domain.AssignmentStatus;
@@ -23,6 +24,7 @@ import javax.swing.BorderFactory;
 import javax.swing.DefaultListModel;
 import javax.swing.Icon;
 import javax.swing.JComponent;
+import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JPanel;
@@ -32,6 +34,7 @@ import javax.swing.JTextArea;
 import javax.swing.ListCellRenderer;
 import javax.swing.ListSelectionModel;
 import javax.swing.border.EmptyBorder;
+import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import java.awt.BorderLayout;
@@ -42,6 +45,7 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridLayout;
 import java.awt.RenderingHints;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -67,6 +71,11 @@ public final class StudentAssignmentPage implements Page {
     private final JTable rubricTable;
     private final JTextArea contentArea = Ui.textArea(10);
     private final JLabel counterLabel = Ui.muted("0 字");
+    private final JLabel teacherAttachmentLabel = Ui.muted("无");
+    private final FlatButton openTeacherAttachment = Ui.ghost("打开附件").compact();
+    private final JLabel myAttachmentLabel = Ui.muted("未附加文档");
+    private final FlatButton pickAttachmentButton = Ui.secondary("选择文档").compact();
+    private final FlatButton removeAttachmentButton = Ui.ghost("移除附件").compact();
     private final JLabel submitStateLabel = Ui.muted("");
     private final FlatButton submitButton = Ui.primary("提交作业");
 
@@ -75,6 +84,8 @@ public final class StudentAssignmentPage implements Page {
 
     private Assignment selected;
     private Submission mySubmission;
+    private Path pendingAttachment;
+    private boolean removeAttachment;
 
     public StudentAssignmentPage(AppContext context, User student) {
         this.context = context;
@@ -139,6 +150,15 @@ public final class StudentAssignmentPage implements Page {
         descriptionScroll.setPreferredSize(new Dimension(0, 120));
         descriptionBlock.add(descriptionScroll);
 
+        JPanel teacherAttachmentBlock = Ui.column(6);
+        JPanel teacherAttachmentRow = Ui.row(10);
+        teacherAttachmentRow.add(Ui.boldLabel("作业文档"));
+        teacherAttachmentLabel.setFont(Theme.plain(12));
+        teacherAttachmentRow.add(teacherAttachmentLabel);
+        teacherAttachmentRow.add(openTeacherAttachment);
+        teacherAttachmentRow.add(Ui.stretch());
+        teacherAttachmentBlock.add(teacherAttachmentRow);
+
         JPanel rubricBlock = Ui.column(6);
         rubricBlock.add(Ui.boldLabel("评分细则"));
         JScrollPane rubricScroll = Ui.tableScroll(rubricTable);
@@ -149,6 +169,7 @@ public final class StudentAssignmentPage implements Page {
         JPanel top = Ui.column(12);
         top.add(header);
         top.add(descriptionBlock);
+        top.add(teacherAttachmentBlock);
         top.add(rubricBlock);
 
         JPanel contentBlock = Ui.column(6);
@@ -157,6 +178,16 @@ public final class StudentAssignmentPage implements Page {
         contentHeader.add(Ui.stretch());
         contentHeader.add(counterLabel);
         contentBlock.add(contentHeader);
+
+        JPanel attachmentRow = Ui.row(10);
+        attachmentRow.add(Ui.boldLabel("我的附件"));
+        myAttachmentLabel.setFont(Theme.plain(12));
+        attachmentRow.add(myAttachmentLabel);
+        attachmentRow.add(Ui.stretch());
+        attachmentRow.add(pickAttachmentButton);
+        attachmentRow.add(removeAttachmentButton);
+        contentBlock.add(attachmentRow);
+
         JScrollPane contentScroll = Ui.scroll(contentArea);
         contentScroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
         contentBlock.add(contentScroll);
@@ -198,6 +229,13 @@ public final class StudentAssignmentPage implements Page {
         });
 
         submitButton.addActionListener(event -> submit());
+        openTeacherAttachment.addActionListener(event -> openTeacherAttachment());
+        pickAttachmentButton.addActionListener(event -> chooseAttachment());
+        removeAttachmentButton.addActionListener(event -> {
+            pendingAttachment = null;
+            removeAttachment = true;
+            myAttachmentLabel.setText("已标记移除，提交后生效");
+        });
         updateCounter();
     }
 
@@ -247,6 +285,8 @@ public final class StudentAssignmentPage implements Page {
         try {
             selected = context.assignments().require(picked.getId());
             mySubmission = context.submissions().findMine(selected.getId(), student.getId()).orElse(null);
+            pendingAttachment = null;
+            removeAttachment = false;
         } catch (RuntimeException ex) {
             Dialogs.error(view, ex);
             return;
@@ -275,7 +315,9 @@ public final class StudentAssignmentPage implements Page {
         statusHolder.revalidate();
         statusHolder.repaint();
 
-        String meta = selected.getCourseName() + " · 截止 " + Dates.format(selected.getDeadline());
+        String meta = selected.getCourseName() + " · 提交截止 " + Dates.format(selected.getDeadline())
+                + (selected.getReviewDeadline() == null ? ""
+                : " · 互评截止 " + Dates.format(selected.getReviewDeadline()));
         metaLabel.setText(meta);
         metaLabel.setToolTipText(meta + " · 每份作业 " + selected.getReviewersPerSubmission() + " 人评审"
                 + (selected.isAnonymous() ? " · 匿名互评" : " · 实名互评"));
@@ -290,6 +332,22 @@ public final class StudentAssignmentPage implements Page {
         contentArea.setCaretPosition(0);
         submitButton.setEnabled(editable);
         submitButton.setText(mySubmission == null ? "提交作业" : "更新提交");
+
+        teacherAttachmentLabel.setText(selected.hasAttachment()
+                ? selected.getAttachmentName() : "无（本次作业未发布文档）");
+        openTeacherAttachment.setEnabled(selected.hasAttachment());
+
+        pickAttachmentButton.setEnabled(editable);
+        removeAttachmentButton.setEnabled(editable);
+        if (pendingAttachment != null) {
+            myAttachmentLabel.setText("待提交：" + pendingAttachment.getFileName());
+        } else if (removeAttachment) {
+            myAttachmentLabel.setText("已标记移除，提交后生效");
+        } else if (mySubmission != null && mySubmission.hasAttachment()) {
+            myAttachmentLabel.setText("已附加：" + mySubmission.getAttachmentName());
+        } else {
+            myAttachmentLabel.setText("未附加文档");
+        }
 
         if (mySubmission == null) {
             submitStateLabel.setForeground(Theme.MUTED);
@@ -322,9 +380,45 @@ public final class StudentAssignmentPage implements Page {
             return;
         }
         try {
-            mySubmission = context.submissions().submit(student, selected.getId(), contentArea.getText());
+            mySubmission = context.submissions().submit(student, selected.getId(), contentArea.getText(),
+                    pendingAttachment, removeAttachment);
+            pendingAttachment = null;
+            removeAttachment = false;
             Dialogs.success(view, "提交成功！\n提交时间：" + Dates.format(mySubmission.getSubmittedAt()));
             renderDetail();
+        } catch (RuntimeException ex) {
+            Dialogs.error(view, ex);
+        }
+    }
+
+    private void openTeacherAttachment() {
+        if (selected == null || !selected.hasAttachment()) {
+            return;
+        }
+        try {
+            FileStore.open(selected.getAttachmentPath());
+        } catch (RuntimeException ex) {
+            Dialogs.error(view, ex);
+        }
+    }
+
+    private void chooseAttachment() {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("选择要提交的作业文档");
+        chooser.setFileFilter(new FileNameExtensionFilter(
+                "文档与压缩包（doc/docx/pdf/txt/md/zip/rar/图片）",
+                "doc", "docx", "pdf", "txt", "md", "rtf", "odt",
+                "xls", "xlsx", "csv", "ppt", "pptx", "zip", "rar", "7z", "png", "jpg", "jpeg", "gif"));
+        if (chooser.showOpenDialog(view) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        Path picked = chooser.getSelectedFile().toPath();
+        try {
+            FileStore.validate(picked);
+            pendingAttachment = picked;
+            removeAttachment = false;
+            myAttachmentLabel.setText("待提交：" + picked.getFileName()
+                    + "（" + FileStore.humanSize(picked.toFile().length()) + "）");
         } catch (RuntimeException ex) {
             Dialogs.error(view, ex);
         }

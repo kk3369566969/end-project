@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>用户操作手册</title>
+<style>
+  @page {
+    margin: 2.6cm 2.4cm 2.4cm 2.6cm;
+    @bottom-center { content: counter(page); }
+  }
+  @page cover {
+    @bottom-center { content: none; }
+  }
+  section[role="cover"] { page: cover; }
+
+
+  :root {
+    --fs-h1: var(--typography-fontSize-h1, 15pt);
+    --fs-h2: var(--typography-fontSize-h2, 14pt);
+    --fs-h3: var(--typography-fontSize-h3, 12pt);
+    --fs-body: var(--typography-fontSize-body, 12pt);
+    --fs-small: var(--typography-fontSize-caption, 10.5pt);
+    --fs-code: 10.5pt;
+    --fs-cover-title: 26pt;
+    --fs-cover-subtitle: 15pt;
+    --ff-heading: var(--typography-fontFamily-heading, "黑体", SimHei, sans-serif);
+    --ff-body: var(--typography-fontFamily-body, "宋体", SimSun, serif);
+    --ff-code: var(--typography-fontFamily-code, "Courier New", Consolas, monospace);
+    --lh-body: var(--typography-lineHeight-body, 1.5);
+    --color-primary: var(--color-primary, #000000);
+    --color-text: var(--color-text, #000000);
+    --color-bg: var(--color-background, #ffffff);
+    --color-muted: #555555;
+    --color-border: #999999;
+    --color-code-bg: #f5f6f8;
+    --color-th-bg: var(--color-tableHeaderBg, #f0f0f0);
+    --spacing-paragraph: 0.45em;
+    --spacing-block: 0.9em;
+    --spacing-section: 1.5em;
+    --spacing-none: 0;
+    --spacing-li: 0.2em;
+    --spacing-cellPad: 0.32em 0.5em;
+    --spacing-codePadX: 0.9em;
+    --spacing-codePadY: 0.6em;
+    --spacing-notePad: 0.4em 0.8em;
+    --spacing-listLeft: 2.2em;
+    --spacing-tocItem: 0.25em;
+    --spacing-tocLeft: 1.6em;
+    --spacing-coverTitleTop: 3.5cm;
+    --spacing-coverTitleGap: 0.6em;
+    --spacing-coverSubGap: 2.0cm;
+    --spacing-coverMeta: 0.5em;
+    --margin-page: 2.6cm;
+    --size-content-width: 16.0cm;
+  }
+
+
+  * { box-sizing: border-box; }
+  body {
+    font-family: var(--ff-body);
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    color: var(--color-text);
+    background: var(--color-bg);
+    max-width: var(--size-content-width);
+    margin-left: auto;
+    margin-right: auto;
+  }
+  h1, h2, h3 { font-family: var(--ff-heading); font-weight: bold; color: var(--color-primary); }
+  h1 { font-size: var(--fs-h1); margin-top: var(--spacing-section); margin-bottom: var(--spacing-block); }
+  h2 { font-size: var(--fs-h2); margin-top: var(--spacing-block); margin-bottom: var(--spacing-paragraph); }
+  h3 { font-size: var(--fs-h3); margin-top: var(--spacing-block); margin-bottom: var(--spacing-paragraph); }
+  p { font-size: var(--fs-body); text-indent: 2em; margin-top: var(--spacing-none); margin-bottom: var(--spacing-paragraph); text-align: justify; }
+  ul, ol { margin-top: var(--spacing-none); margin-bottom: var(--spacing-paragraph); padding-left: var(--spacing-listLeft); }
+  li { font-size: var(--fs-body); margin-bottom: var(--spacing-li); text-align: justify; }
+  strong { font-weight: bold; }
+  code { font-family: var(--ff-code); font-size: var(--fs-code); }
+
+  .cover-title { text-align: center; font-family: var(--ff-heading); font-size: var(--fs-cover-title); font-weight: bold; text-indent: 0; margin-top: var(--spacing-coverTitleTop); margin-bottom: var(--spacing-coverTitleGap); }
+  .cover-subtitle { text-align: center; font-size: var(--fs-cover-subtitle); text-indent: 0; color: var(--color-muted); margin-bottom: var(--spacing-coverSubGap); }
+  .cover-meta { text-align: center; font-size: var(--fs-body); text-indent: 0; margin-bottom: var(--spacing-coverMeta); color: var(--color-text); }
+
+  .doc-toc { margin-bottom: var(--spacing-section); }
+  .toc-title { text-align: center; font-family: var(--ff-heading); font-size: var(--fs-h2); font-weight: bold; text-indent: 0; margin-bottom: var(--spacing-block); letter-spacing: var(--spacing-tocItem); }
+  .toc-list, .toc-list ol { list-style: none; list-style-type: none; padding-left: var(--spacing-none); }
+  .toc-list li { text-indent: 0; margin-bottom: var(--spacing-tocItem); }
+  .toc-list ol li { padding-left: var(--spacing-tocLeft); }
+  .toc-list a { color: var(--color-primary); text-decoration: none; }
+
+  .abstract { margin-bottom: var(--spacing-section); }
+  .abstract-heading { font-family: var(--ff-heading); font-weight: bold; font-size: var(--fs-h2); text-indent: 0; margin-bottom: var(--spacing-paragraph); }
+  .abstract-text { text-indent: 2em; font-size: var(--fs-small); }
+  .keywords { text-indent: 0; font-size: var(--fs-small); }
+
+  .code-block { font-family: var(--ff-code); font-size: var(--fs-code); line-height: 1.35; background: var(--color-code-bg); border-left: 3px solid var(--color-border); padding-left: var(--spacing-codePadX); padding-right: var(--spacing-codePadX); margin-top: var(--spacing-none); margin-bottom: var(--spacing-none); text-indent: 0; white-space: pre-wrap; word-break: break-all; text-align: left; }
+  .code-first { padding-top: var(--spacing-codePadY); }
+  .code-last { padding-bottom: var(--spacing-codePadY); margin-bottom: var(--spacing-block); }
+  .figure-marker { text-align: center; text-indent: 0; margin-top: var(--spacing-block); margin-bottom: var(--spacing-none); font-size: var(--fs-small); }
+  .note { border-left: 3px solid var(--color-border); background: var(--color-code-bg); padding: var(--spacing-notePad); text-indent: 0; margin-bottom: var(--spacing-block); }
+
+  .three-line-table { border-collapse: collapse; width: 100%; margin-top: var(--spacing-none); margin-bottom: var(--spacing-block); }
+  .three-line-table thead tr:first-child { border-top: 1.5pt solid var(--color-text); }
+  .three-line-table thead tr:last-child { border-bottom: 0.75pt solid var(--color-text); }
+  .three-line-table tbody tr:last-child { border-bottom: 1.5pt solid var(--color-text); }
+  .three-line-table td, .three-line-table th { border-left: none; border-right: none; padding: var(--spacing-cellPad); text-align: left; vertical-align: top; font-size: var(--fs-small); }
+  .three-line-table th { font-family: var(--ff-heading); font-weight: bold; background: var(--color-th-bg); }
+
+  .references { margin-top: var(--spacing-section); }
+  .reference-list { padding-left: var(--spacing-listLeft); }
+  .reference-item { font-size: var(--fs-small); margin-bottom: var(--spacing-li); text-align: left; }
+
+</style>
+</head>
+<body>
+
+<section role="cover">
+<p class="cover-title">用户操作手册</p>
+<p class="cover-subtitle">AI 辅助课堂同伴互评工具（Java 桌面版）</p>
+<p class="cover-meta">课程名称：软件构造</p>
+<p class="cover-meta">项目名称：AI 辅助课堂同伴互评工具（Java 桌面版）</p>
+<p class="cover-meta">适用角色：教师 / 学生 / 管理员</p>
+<p class="cover-meta">对应版本：v1.0.0</p>
+<p class="cover-meta">编写日期：2026 年 11 月</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+<p class="toc-title">目　录</p>
+<ol class="toc-list">
+<li><a href="#section-1">摘要</a>
+</li>
+<li><a href="#section-2">1 关于本手册</a>
+<ol>
+<li><a href="#section-3">1.1 适用读者</a></li>
+<li><a href="#section-4">1.2 排版约定</a></li>
+<li><a href="#section-5">1.3 版本</a></li>
+</ol></li>
+<li><a href="#section-6">2 安装与启动</a>
+<ol>
+<li><a href="#section-7">2.1 环境要求</a></li>
+<li><a href="#section-8">2.2 获取与构建</a></li>
+<li><a href="#section-9">2.3 首次启动会发生什么</a></li>
+<li><a href="#section-10">2.4 连接 MySQL（可选）</a></li>
+<li><a href="#section-11">2.5 没有 MySQL 怎么办</a></li>
+<li><a href="#section-12">2.6 启动故障排查</a></li>
+</ol></li>
+<li><a href="#section-13">3 界面总览</a>
+<ol>
+<li><a href="#section-14">3.1 登录界面</a></li>
+<li><a href="#section-15">3.2 主窗口结构</a></li>
+</ol></li>
+<li><a href="#section-16">4 教师操作</a>
+<ol>
+<li><a href="#section-17">4.1 登录</a></li>
+<li><a href="#section-18">4.2 创建课程</a></li>
+<li><a href="#section-19">4.3 布置作业与配置评分细则</a></li>
+<li><a href="#section-20">4.4 发布作业</a></li>
+<li><a href="#section-21">4.5 分配互评</a></li>
+<li><a href="#section-22">4.6 查看提交与检索</a></li>
+<li><a href="#section-23">4.7 查看统计与导出</a></li>
+<li><a href="#section-24">4.8 结束作业与删除</a></li>
+</ol></li>
+<li><a href="#section-25">5 学生操作</a>
+<ol>
+<li><a href="#section-26">5.1 注册账号</a></li>
+<li><a href="#section-27">5.2 查看与提交作业</a></li>
+<li><a href="#section-28">5.3 查看我的互评任务</a></li>
+<li><a href="#section-29">5.4 逐维度打分与写评语</a></li>
+<li><a href="#section-30">5.5 使用 AI 参考意见</a></li>
+<li><a href="#section-31">5.6 查看已提交的互评</a></li>
+</ol></li>
+<li><a href="#section-32">6 管理员与配置</a>
+<ol>
+<li><a href="#section-33">6.1 配置文件位置</a></li>
+<li><a href="#section-34">6.2 常用配置项</a></li>
+<li><a href="#section-35">6.3 日志</a></li>
+<li><a href="#section-36">6.4 数据备份</a></li>
+</ol></li>
+<li><a href="#section-37">7 常见问题</a>
+</li>
+<li><a href="#section-38">8 附录</a>
+<ol>
+<li><a href="#section-39">8.1 字段与规则速查</a></li>
+<li><a href="#section-40">8.2 演示账号</a></li>
+<li><a href="#section-41">8.3 界面操作约定</a></li>
+<li><a href="#section-42">8.4 文件位置</a></li>
+</ol></li>
+</ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+<div class="abstract" aria-label="摘要">
+<h1 id="section-1">摘要</h1>
+<p class="abstract-text">本手册面向使用本工具开展课堂同伴互评的教师与学生，按「准备环境 → 登录 → 教师流程 → 学生流程 → 故障排查」的顺序组织， 每一步都给出可对照的界面截图与操作结果说明。教师可按第 4 章完成一次完整布置与统计，学生可按第 5 章完成提交与互评。 阅读第 2 章与第 7 章（常见问题）可以在遇到问题时自助解决大部分情况。</p>
+<p class="keywords"><strong>关键词：</strong> 操作手册；同伴互评；教师流程；学生流程；故障排查</p>
+</div>
+<h1 id="section-2">1 关于本手册</h1>
+<h2 id="section-3">1.1 适用读者</h2>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>读者</th>
+<th>建议阅读</th>
+<th>关注点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>教师</td>
+<td>第 2、3、4、7 章</td>
+<td>如何布置作业、配置细则、分配互评、查看统计与导出</td>
+</tr>
+<tr>
+<td>学生</td>
+<td>第 2、3、5、7 章</td>
+<td>如何提交作业、完成互评、使用 AI 参考意见</td>
+</tr>
+<tr>
+<td>系统管理员</td>
+<td>第 2、6、8 章</td>
+<td>安装、配置、数据库与日志位置</td>
+</tr>
+</tbody>
+</table>
+<h2 id="section-4">1.2 排版约定</h2>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>约定</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>「我的课程」</td>
+<td>带引号的中文是界面上的按钮、标签或菜单文字</td>
+</tr>
+<tr>
+<td>方框中的文字</td>
+<td>提示框、对话框中的实际提示语</td>
+</tr>
+<tr>
+<td>注意 / 提示</td>
+<td>需要额外留意的地方</td>
+</tr>
+<tr>
+<td><code>等宽字体</code></td>
+<td>文件路径、配置项、命令</td>
+</tr>
+</tbody>
+</table>
+<h2 id="section-5">1.3 版本</h2>
+<p>本手册对应工具版本 1.0.0（2026 年 11 月）。界面若有更新，以实际界面为准。</p>
+<h1 id="section-6">2 安装与启动</h1>
+<h2 id="section-7">2.1 环境要求</h2>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>项</th>
+<th>要求</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>操作系统</td>
+<td>Windows 10/11、macOS、Linux</td>
+<td>界面为 Swing，跨平台可用</td>
+</tr>
+<tr>
+<td>Java</td>
+<td>JDK 17 或更高</td>
+<td>已在 17 上验证；<code>java -version</code> 可检查</td>
+</tr>
+<tr>
+<td>内存</td>
+<td>512 MB 以上可用</td>
+<td>桌面程序，无特殊要求</td>
+</tr>
+<tr>
+<td>数据库</td>
+<td>MySQL 8（可选）</td>
+<td>不装 MySQL 也能运行，见 2.5</td>
+</tr>
+<tr>
+<td>屏幕分辨率</td>
+<td>1280×800 以上</td>
+<td>低于此分辨率部分对话框需要滚动</td>
+</tr>
+</tbody>
+</table>
+<h2 id="section-8">2.2 获取与构建</h2>
+<p>方式一（推荐，使用构建好的包）：</p>
+<pre class="code-block">java -jar peer-review-tool.jar</pre>
+<p>方式二（从源码构建）：</p>
+<pre class="code-block">mvn clean package
+java -jar target/peer-review-tool.jar</pre>
+<p>方式三（Windows 一键启动）：双击项目根目录的 <code>run.bat</code>。</p>
+<p class="note">&nbsp;&nbsp;<strong>提示</strong>：<code>run.bat</code> 会自动切换到项目目录再启动，因此配置与数据文件始终定位到项目根，不会因为「从别的目录启动」而找不到配置。</p>
+<h2 id="section-9">2.3 首次启动会发生什么</h2>
+<ol>
+<li>程序在启动目录下检查 <code>config/config.properties</code>，不存在则自动生成一份默认配置；</li>
+<li>按配置连接数据库（默认 MySQL）。若连接失败，会弹窗说明原因，并提供「使用内置数据库」选项；</li>
+<li>首次连接成功时自动建表，并写入演示数据：1 门课程、1 个作业、3 条评分细则、4 份学生提交；</li>
+<li>打开登录窗口。</li>
+</ol>
+<p>日志文件位于 <code>logs/app.log</code>，启动日志第一行会打印「应用根目录」，排查问题时先看这一行。</p>
+<h2 id="section-10">2.4 连接 MySQL（可选）</h2>
+<p>在 MySQL 中新建数据库（程序也会尝试自动创建）：</p>
+<pre class="code-block">CREATE DATABASE peer_review CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;</pre>
+<p>然后编辑 <code>config/config.properties</code>：</p>
+<pre class="code-block">db.type=mysql
+db.url=jdbc:mysql://localhost:3306/peer_review?useUnicode=true&amp;characterEncoding=utf8&amp;serverTimezone=Asia/Shanghai&amp;allowPublicKeyRetrieval=true
+db.username=root
+db.password=你的密码</pre>
+<h2 id="section-11">2.5 没有 MySQL 怎么办</h2>
+<p>两种方式任选一种：</p>
+<ul>
+<li>启动失败弹窗中点击「使用内置数据库」；</li>
+<li>或直接修改配置：把 <code>db.type</code> 改为 <code>embedded</code>。</li>
+</ul>
+<pre class="code-block">db.type=embedded</pre>
+<p>内置数据库为 H2（MySQL 兼容模式），数据文件位于 <code>data/</code> 目录。功能与 MySQL 完全一致，适合演示与验收。</p>
+<h2 id="section-12">2.6 启动故障排查</h2>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>弹窗提示</th>
+<th>原因</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数据库账号或密码不正确</td>
+<td>配置里的口令与实际不符</td>
+<td>核对 <code>db.username</code> / <code>db.password</code></td>
+</tr>
+<tr>
+<td>目标数据库不存在</td>
+<td>库未创建且当前账号无建库权限</td>
+<td>手工执行 2.4 的建库语句</td>
+</tr>
+<tr>
+<td>当前账号没有建库/建表权限</td>
+<td>用了只读账号</td>
+<td>换有权限的账号，或改用内置数据库</td>
+</tr>
+<tr>
+<td>无法连接数据库服务</td>
+<td>MySQL 未启动，或地址/端口不对</td>
+<td>启动 MySQL 服务，确认 3306 端口</td>
+</tr>
+<tr>
+<td>需要 allowPublicKeyRetrieval</td>
+<td>MySQL 8 默认认证方式要求</td>
+<td>在 <code>db.url</code> 末尾加 <code>&amp;allowPublicKeyRetrieval=true</code></td>
+</tr>
+<tr>
+<td>Unable to access jarfile</td>
+<td>命令行当前目录不在 jar 所在目录</td>
+<td>使用 <code>cd /d 项目路径</code>，或直接双击 <code>run.bat</code></td>
+</tr>
+</tbody>
+</table>
+<h1 id="section-13">3 界面总览</h1>
+<h2 id="section-14">3.1 登录界面</h2>
+<p class="figure-marker">[[FIG:img/01-login.png::图 3-1 登录界面，底部提供注册入口]]</p>
+<ul>
+<li>左侧为项目说明，右侧为登录表单；</li>
+<li>底部「填入教师账号」「填入学生账号」是演示用的快捷填充按钮；</li>
+<li>「还没有账号？立即注册」进入注册窗口（见 5.1）。</li>
+</ul>
+<h2 id="section-15">3.2 主窗口结构</h2>
+<p>登录后进入主窗口，结构为「左侧导航 + 右侧内容区」：</p>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>角色</th>
+<th>导航项</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>教师</td>
+<td>我的课程</td>
+<td>课程列表，进入后可管理作业与分配互评</td>
+</tr>
+<tr>
+<td>教师</td>
+<td>提交管理</td>
+<td>全部提交的检索、查看、导出</td>
+</tr>
+<tr>
+<td>教师</td>
+<td>互评统计</td>
+<td>按作业统计平均/最高/最低分与评审明细</td>
+</tr>
+<tr>
+<td>学生</td>
+<td>作业提交</td>
+<td>可提交的作业列表与正文编辑器</td>
+</tr>
+<tr>
+<td>学生</td>
+<td>我的互评任务</td>
+<td>待互评与已完成任务</td>
+</tr>
+</tbody>
+</table>
+<p>窗口右下角显示当前登录身份；关闭主窗口即退出程序。</p>
+<h1 id="section-16">4 教师操作</h1>
+<h2 id="section-17">4.1 登录</h2>
+<ol>
+<li>输入账号 <code>teacher</code>、口令 <code>123456</code>（演示账号）；</li>
+<li>点击「登录」。</li>
+</ol>
+<p>登录失败时提示会区分「账号不存在」与「口令不正确」，便于判断是记错账号还是记错口令。</p>
+<h2 id="section-18">4.2 创建课程</h2>
+<ol>
+<li>进入「我的课程」；</li>
+<li>点击右上角「新建课程」；</li>
+<li>填写课程编码（如 <code>CS301</code>）、课程名称、学期；</li>
+<li>保存后课程卡片出现在列表中。</li>
+</ol>
+<p class="figure-marker">[[FIG:img/02-teacher-course.png::图 4-1 我的课程：课程卡片列表与作业入口]]</p>
+<p class="note">&nbsp;&nbsp;<strong>提示</strong>：课程编码建议用教务系统一致的编号，后续导出成绩时便于与教务数据对应。</p>
+<h2 id="section-19">4.3 布置作业与配置评分细则</h2>
+<p>点击课程卡片进入作业列表，点「新建作业」打开编辑窗口：</p>
+<p class="figure-marker">[[FIG:img/07-assignment-editor.png::图 4-2 作业编辑：基本信息与可动态增删的评分细则]]</p>
+<p>需要填写或选择的内容：</p>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>项</th>
+<th>说明</th>
+<th>约束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>作业名称</td>
+<td>显示在学生端</td>
+<td>必填</td>
+</tr>
+<tr>
+<td>作业要求</td>
+<td>学生提交时可见的说明</td>
+<td>可空</td>
+</tr>
+<tr>
+<td>截止时间（提交）</td>
+<td>格式 <code>yyyy-MM-dd HH:mm</code></td>
+<td>可空（表示不限）</td>
+</tr>
+<tr>
+<td>互评开始时间</td>
+<td>格式 <code>yyyy-MM-dd HH:mm</code></td>
+<td>可空（表示分配后立即开放）；必须早于互评截止</td>
+</tr>
+<tr>
+<td>互评截止时间</td>
+<td>格式 <code>yyyy-MM-dd HH:mm</code></td>
+<td>可空（表示不限截止）；到点后学生无法再提交互评</td>
+</tr>
+<tr>
+<td>作业文档</td>
+<td>教师发布的指导书/模板，点「选择文件」</td>
+<td>可空；doc/docx/pdf/txt/md/xls(x)/ppt(x)/zip/rar/7z/图片，≤ 10 MB</td>
+</tr>
+<tr>
+<td>互评方式</td>
+<td>匿名 / 实名</td>
+<td>匿名时学生端显示「匿名同学」</td>
+</tr>
+<tr>
+<td>每份作业评审人数</td>
+<td>1 ~ 10</td>
+<td>不能超过「提交数 − 1」</td>
+</tr>
+<tr>
+<td>计分方式</td>
+<td>归一化加权 / 直接加权</td>
+<td>见下方说明</td>
+</tr>
+<tr>
+<td>评分细则</td>
+<td>维度名、权重、分值区间</td>
+<td>权重合计必须 100%，最多 12 条</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关于计分方式</strong>：</p>
+<ul>
+<li><strong>归一化加权</strong>（默认）：先把每个维度得分按其区间折算到 0~1，再按权重求和后乘 100。 适合各维度分值区间不同的情况，例如「完整性 0~10、规范性 0~5」；</li>
+<li><strong>直接加权</strong>：直接按「得分 × 权重%」求和。适合所有维度都是百分制的情况。</li>
+</ul>
+<p><strong>关于评分细则</strong>：</p>
+<ul>
+<li>点「添加维度」新增一行，点行末「删除」移除；</li>
+<li>权重后实时显示合计，不为 100% 时输入框下方出现红字提示，且无法保存；</li>
+<li>分值区间要求下限小于上限；</li>
+<li>维度名在同一作业内不能重复；</li>
+<li><strong>作业进入「互评中」后评分细则锁定</strong>，只能改标题、时间、匿名开关等，不能再增删维度——否则同一份提交的不同评审会基于不同标准，汇总分不可比。</li>
+</ul>
+<p><strong>关于互评时段</strong>：留空表示「分配后立即开放、不限截止」。设置截止时间后，学生在截止后打开打分窗口点提交会被拒绝，任务列表里仍能看到已完成的历史评分。</p>
+<h2 id="section-20">4.4 发布作业</h2>
+<p>在作业列表中点击「发布作业」，确认后状态由「草稿」变为「开放提交」，学生端即可看到并提交。</p>
+<p class="note">&nbsp;&nbsp;<strong>注意</strong>：发布后仍可「撤回」回到草稿；一旦分配了互评（状态变为「互评中」），就只能「结束」，不能撤回。</p>
+<h2 id="section-21">4.5 分配互评</h2>
+<p>学生提交完成后，在作业上点击「分配互评」：</p>
+<ol>
+<li>系统按「每份评审人数」生成任务，采用环状随机分配；</li>
+<li>弹窗显示「共 X 份提交，每份 Y 人评审，将生成 N 条任务」；</li>
+<li>确认后任务写入，作业状态变为「互评中」，并给出「已完成分配：N 条任务」的提示。</li>
+</ol>
+<p>分配遵循三条规则：不会自己评自己、同一份作业不会被同一人重复评审、每人的评审工作量相同。</p>
+<p><strong>重复分配</strong>：如果该作业已有任务，系统会提示「将清空这些任务并重新分配」，需要再次确认。 适用于「有学生退课需要重排」的情况。</p>
+<h2 id="section-22">4.6 查看提交与检索</h2>
+<p class="figure-marker">[[FIG:img/03-teacher-submission.png::图 4-3 提交管理：按课程/作业筛选 + 正则检索]]</p>
+<ul>
+<li>顶部下拉框按「课程」「作业」筛选；</li>
+<li>「内容关键词（正则）」支持正则表达式，例如 <code>模块化|分层</code> 检索包含任一关键词的正文，<code>异常.*处理</code> 检索顺序出现的两个词；</li>
+<li>点「搜索」执行，点「刷新」清空条件；</li>
+<li>正则写错时会提示「正则表达式不合法」，列表保持原样；</li>
+<li>在左侧选择一条提交，右侧显示正文与评审明细。</li>
+</ul>
+<h2 id="section-23">4.7 查看统计与导出</h2>
+<p class="figure-marker">[[FIG:img/04-teacher-stats.png::图 4-4 互评统计：平均分、离散度与评审明细]]</p>
+<p>统计页按作业列出每份提交的：评审份数、平均分、最高分、最低分、分数离散度（最高−最低）。 列表默认按平均分降序，未收到互评的提交排在最后并显示「待互评」而不是 0 分。</p>
+<p>点击「导出 CSV」生成成绩汇总文件，文件名形如 <code>成绩汇总-CS301-实验一.csv</code>，默认保存在用户目录。 文件为 UTF-8 带 BOM，用 Excel 直接打开不会乱码。</p>
+<h2 id="section-24">4.8 结束作业与删除</h2>
+<ul>
+<li>「结束作业」：状态变为「已结束」，学生不能再提交或修改互评，统计冻结；</li>
+<li>「删除作业」：会级联清理该作业的细则、提交、任务与评分，操作前有二次确认；</li>
+<li>「删除课程」：同上，会先提示影响范围（几门课程、几份提交）。</li>
+</ul>
+<p class="note">&nbsp;&nbsp;<strong>注意</strong>：删除是不可恢复的。期末归档前建议先导出 CSV。</p>
+<h1 id="section-25">5 学生操作</h1>
+<h2 id="section-26">5.1 注册账号</h2>
+<p>在登录界面点击「还没有账号？立即注册」：</p>
+<p class="figure-marker">[[FIG:img/10-register.png::图 5-1 注册窗口：角色切换控制邀请码输入框是否可用]]</p>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>字段</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>角色</td>
+<td>学生 / 教师。选「学生」时邀请码输入框不可用</td>
+</tr>
+<tr>
+<td>姓名</td>
+<td>不超过 20 字，会显示给教师</td>
+</tr>
+<tr>
+<td>学号 / 工号</td>
+<td>4~20 位字母、数字或下划线，不能重复</td>
+</tr>
+<tr>
+<td>密码</td>
+<td>6~32 位，两次输入必须一致，且不能与账号相同</td>
+</tr>
+<tr>
+<td>教师注册邀请码</td>
+<td>仅教师角色需要，向任课教师索取</td>
+</tr>
+</tbody>
+</table>
+<p>注册成功后直接进入主窗口，无需再次登录。错误提示显示在表单内（红字），已填写的内容会保留。</p>
+<h2 id="section-27">5.2 查看与提交作业</h2>
+<p class="figure-marker">[[FIG:img/05-student-assignment.png::图 5-2 作业提交：左侧作业列表，右侧正文编辑]]</p>
+<ol>
+<li>进入「作业提交」，左侧列出可提交的作业（含提交截止与互评截止）；</li>
+<li>在右侧编辑正文，下方实时显示字数；</li>
+<li>如作业要求提交文档，点「我的附件 → 选择文档」选文件（选完即校验类型与大小，不合格当场提示）；</li>
+<li>点击「提交」。教师发布的作业文档可在「作业文档」一行点「打开附件」查看。</li>
+</ol>
+<p>规则：</p>
+<ul>
+<li>正文 20 ~ 20000 字，过短或空白会被拒绝并提示；</li>
+<li>同一作业只有一份提交，再次提交视为<strong>更新</strong>，不会产生第二条记录；</li>
+<li>超过截止时间或作业已进入「互评中」，提交按钮不可用，正文只读；</li>
+<li>附件可替换（旧文件会被删除）或点「移除附件」（提交后生效）；<strong>只改正文不会丢附件</strong>；</li>
+<li>附件上限 10 MB，支持 doc/docx/pdf/txt/md/xls(x)/ppt(x)/zip/rar/7z/图片，<code>.exe</code> 等可执行文件会被拒绝。</li>
+</ul>
+<h2 id="section-28">5.3 查看我的互评任务</h2>
+<p class="figure-marker">[[FIG:img/06-student-review.png::图 5-3 我的互评任务：待互评与已完成分列]]</p>
+<ul>
+<li>顶部显示「共 N 条任务 · 待互评 M」；</li>
+<li>列表显示课程、作业、被评同学（盲评时显示「匿名同学」）、状态、完成时间；</li>
+<li>双击一行或点「开始评审」进入打分窗口；</li>
+<li>已完成的评价可点「查看评审」回看自己的打分与评语。</li>
+</ul>
+<h2 id="section-29">5.4 逐维度打分与写评语</h2>
+<p class="figure-marker">[[FIG:img/08-review-dialog.png::图 5-4 打分窗口：左侧正文，右侧逐维度打分与评语]]</p>
+<ol>
+<li>左侧显示被评作业正文，可滚动阅读；若被评同学提交了文档，标题右侧会出现「提交附件：文件名」，点击用系统默认程序打开；教师发布的作业文档在窗口右上角「作业文档」；</li>
+<li>互评只能在「互评开始时间 ~ 互评截止时间」之间提交，超出时段会提示具体原因；</li>
+<li>右侧按评分细则逐项打分，每项的输入框旁标出合法区间与满分；</li>
+<li>输入过程中「加权总分」实时更新，用于确认分数是否合理；</li>
+<li>在「人工评语」中说明打分依据，要求 10 ~ 2000 字；</li>
+<li>点击「提交互评」。</li>
+</ol>
+<p>提交后任务状态变为「已完成」，并向教师统计提供数据。同一任务不能重复提交。 分数越界或评语过短时，会指出具体是哪一项、问题是什么。</p>
+<h2 id="section-30">5.5 使用 AI 参考意见</h2>
+<p>在打分窗口中，评语框右上方有「AI 参考意见」按钮（管理员关闭 AI 或未配置密钥时该按钮不出现）。</p>
+<p class="figure-marker">[[FIG:img/09-ai-assist.png::图 5-5 AI 参考意见：逐维度建议分 + 可编辑的总评草稿]]</p>
+<ol>
+<li>点击后弹出窗口，显示「正在生成参考意见」；</li>
+<li>约 2 秒后显示三部分：逐维度建议分与理由、总评草稿、模型与耗时信息；</li>
+<li>总评草稿可以直接在窗口内编辑；</li>
+<li>点「采纳到打分表」，建议分会填入对应的打分框，总评填入评语框；</li>
+<li>回到打分窗口后<strong>务必核对</strong>：可以修改任何一项，再提交。</li>
+</ol>
+<p class="note">&nbsp;&nbsp;<strong>重要</strong>：AI 只提供草稿，不会替你提交，也不会写入数据库。最终分数与评语由你确认后才会保存。 如果 AI 服务不可用（断网、密钥失效、余额不足），窗口会提示具体原因并允许重试，不影响你手动打分。</p>
+<h2 id="section-31">5.6 查看已提交的互评</h2>
+<p>在「我的互评任务」中把状态切到「已完成」，选中一条点「查看评审」，可看到当时每个维度的得分与评语（只读）。 提交后不可自行修改；如确需更正，请联系教师在结束后台处理。</p>
+<h1 id="section-32">6 管理员与配置</h1>
+<h2 id="section-33">6.1 配置文件位置</h2>
+<p>配置文件为 <code>config/config.properties</code>，与程序根目录同级。若不确定实际读取哪个文件，查看 <code>logs/app.log</code> 第一行的「应用根目录」。</p>
+<h2 id="section-34">6.2 常用配置项</h2>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>配置项</th>
+<th>默认值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>db.type</code></td>
+<td><code>mysql</code></td>
+<td>改为 <code>embedded</code> 使用内置数据库</td>
+</tr>
+<tr>
+<td><code>db.url</code> / <code>db.username</code> / <code>db.password</code></td>
+<td>—</td>
+<td>MySQL 连接参数</td>
+</tr>
+<tr>
+<td><code>log.file</code></td>
+<td><code>./logs/app.log</code></td>
+<td>日志路径</td>
+</tr>
+<tr>
+<td><code>register.teacher.code</code></td>
+<td><code>TEACH2026</code></td>
+<td>教师邀请码；设为空串即关闭教师自助注册</td>
+</tr>
+<tr>
+<td><code>ai.enabled</code></td>
+<td><code>true</code></td>
+<td>置 <code>false</code> 后所有 AI 入口消失</td>
+</tr>
+<tr>
+<td><code>ai.api.key</code></td>
+<td>空</td>
+<td>DeepSeek 密钥；为空视为未启用</td>
+</tr>
+<tr>
+<td><code>ai.model</code></td>
+<td><code>deepseek-chat</code></td>
+<td>模型名</td>
+</tr>
+<tr>
+<td><code>ai.timeout.seconds</code></td>
+<td><code>60</code></td>
+<td>单次调用超时</td>
+</tr>
+<tr>
+<td><code>ai.temperature</code></td>
+<td><code>0.3</code></td>
+<td>越低越稳定，评分场景建议保持低值</td>
+</tr>
+</tbody>
+</table>
+<p>修改后需重启程序生效。</p>
+<h2 id="section-35">6.3 日志</h2>
+<p><code>logs/app.log</code> 记录：登录、课程与作业变更、状态迁移、互评分配（含跳过原因）、打分（含总分）、导出路径、AI 调用（模型、耗时、token 数）。 <strong>不记录作业正文与评语内容</strong>，避免日志成为学生作业的副本。</p>
+<h2 id="section-36">6.4 数据备份</h2>
+<ul>
+<li>MySQL：用 <code>mysqldump peer_review &gt; backup.sql</code>；</li>
+<li>内置数据库：直接复制 <code>data/</code> 目录。</li>
+</ul>
+<h1 id="section-37">7 常见问题</h1>
+<p><strong>Q1 双击 jar 没反应，或闪一下就退出？</strong> 说明启动时抛了异常。用命令行运行 <code>java -jar peer-review-tool.jar</code> 可看到错误信息，再对照 2.6 的表处理。</p>
+<p><strong>Q2 提示「数据库账号或密码不正确」，但我确认密码是对的？</strong> 检查是否读到了另一个配置文件。看 <code>logs/app.log</code> 第一行的应用根目录，确认 <code>config/config.properties</code> 在该目录下。</p>
+<p><strong>Q3 换了电脑，数据不见了？</strong> 数据在数据库里，不在程序目录。MySQL 需要导出导入；内置数据库需要复制 <code>data/</code> 目录。</p>
+<p><strong>Q4 作业发布后学生看不到？</strong> 确认作业状态是「开放提交」，且学生账号能登录。当前版本没有选课隔离，所有学生都能看到已发布的作业。</p>
+<p><strong>Q5 点「分配互评」提示提交数不足？</strong> 至少需要 2 份提交才能互评。若只有 1 份，教师端可以看到该提交，但无法分配。</p>
+<p><strong>Q6 分配人数写 5，但实际每份只有 3 人评？</strong> 「每份评审人数」不能超过「提交数 − 1」，超出的部分会被拒绝并提示可分配上限。</p>
+<p><strong>Q7 学生说看不到作者姓名，是对的么？</strong> 是。匿名模式下学生端统一显示「匿名同学」，教师端始终可见真实作者，用于核对。</p>
+<p><strong>Q8 学生提交错了内容，还能改吗？</strong> 作业处于「开放提交」且未过截止时间时可以修改（重新提交即更新）。进入「互评中」后正文锁定。</p>
+<p><strong>Q9 互评提交后发现打错了分，能改吗？</strong> 学生端不支持自行修改。教师可在「互评统计」的评审明细中查看，必要时应结束作业后按流程处理。</p>
+<p><strong>Q10 导出的 CSV 用 Excel 打开是乱码？</strong> 本工具导出为 UTF-8 带 BOM，Excel 应能正确识别。若仍乱码，用「数据 → 从文本/CSV 导入」并选择 UTF-8。</p>
+<p><strong>Q11 正则检索没有结果？</strong> 正则区分大小写且需要完整匹配片段。先试普通关键词，再逐步加正则符号。写法非法时会有明确提示。</p>
+<p><strong>Q12 AI 按钮不见了？</strong> 可能是 <code>ai.enabled=false</code>，或 <code>ai.api.key</code> 为空。请联系管理员检查配置并重启。</p>
+<p><strong>Q13 AI 提示「密钥无效」或「余额不足」？</strong> 前者检查 <code>ai.api.key</code> 是否过期，后者需要为对应账号充值。两者都不影响手动打分。</p>
+<p><strong>Q14 AI 生成的评语太空泛，怎么办？</strong> AI 只能依据正文与细则起草。若正文本身缺少可评价的技术细节，建议直接自己写；也可以先修改正文后重新生成。</p>
+<p><strong>Q15 关闭 AI 弹窗后程序卡了一下？</strong> 是后台请求被取消的瞬间，属于正常现象；1 秒内恢复。若长时间无响应，请查看日志。</p>
+<h1 id="section-38">8 附录</h1>
+<h2 id="section-39">8.1 字段与规则速查</h2>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>项目</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>账号</td>
+<td>4~20 位，字母/数字/下划线</td>
+</tr>
+<tr>
+<td>密码</td>
+<td>6~32 位，不得与账号相同</td>
+</tr>
+<tr>
+<td>姓名</td>
+<td>≤ 20 字</td>
+</tr>
+<tr>
+<td>课程编码</td>
+<td>建议与教务编号一致，≤ 32 字符</td>
+</tr>
+<tr>
+<td>作业名称</td>
+<td>≤ 128 字符</td>
+</tr>
+<tr>
+<td>正文</td>
+<td>20 ~ 20000 字</td>
+</tr>
+<tr>
+<td>评语</td>
+<td>10 ~ 2000 字</td>
+</tr>
+<tr>
+<td>评分细则</td>
+<td>1 ~ 12 条，权重合计 100%，下限 &lt; 上限</td>
+</tr>
+<tr>
+<td>每份评审人数</td>
+<td>1 ~ 10，且 ≤ 提交数 − 1</td>
+</tr>
+<tr>
+<td>截止时间格式</td>
+<td><code>yyyy-MM-dd HH:mm</code></td>
+</tr>
+<tr>
+<td>附件打不开</td>
+<td>「附件不存在，可能已被移动或删除」</td>
+<td>附件存放在 <code>data/attachments/</code>，不要把该目录单独删掉；换机器时整个项目目录一起拷贝</td>
+</tr>
+<tr>
+<td>附件被拒绝</td>
+<td>提示类型不支持或超过 10 MB</td>
+<td>换成 doc/docx/pdf/txt/md/zip 等白名单类型，或压缩到 10 MB 以内</td>
+</tr>
+</tbody>
+</table>
+<h2 id="section-40">8.2 演示账号</h2>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>角色</th>
+<th>账号</th>
+<th>口令</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>教师</td>
+<td><code>teacher</code></td>
+<td><code>123456</code></td>
+</tr>
+<tr>
+<td>学生</td>
+<td><code>2023001</code> ~ <code>2023006</code></td>
+<td><code>123456</code></td>
+</tr>
+</tbody>
+</table>
+<p>演示数据含 1 门课程（CS301 软件构造）、1 个作业（实验一：模块化设计与实现，匿名，每份 2 人评审）、3 条评分细则与 4 份提交。</p>
+<h2 id="section-41">8.3 界面操作约定</h2>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>操作</th>
+<th>效果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单击表格行</td>
+<td>选中并在右侧显示详情</td>
+</tr>
+<tr>
+<td>双击互评任务</td>
+<td>直接进入打分窗口</td>
+</tr>
+<tr>
+<td>列表列头单击</td>
+<td>按该列排序（部分列表支持）</td>
+</tr>
+<tr>
+<td>输入框失焦</td>
+<td>校验并显示提示</td>
+</tr>
+<tr>
+<td>关闭主窗口</td>
+<td>退出程序（登录窗口随之关闭）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="section-42">8.4 文件位置</h2>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>内容</th>
+<th>位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>程序</td>
+<td><code>peer-review-tool.jar</code></td>
+</tr>
+<tr>
+<td>配置</td>
+<td><code>config/config.properties</code></td>
+</tr>
+<tr>
+<td>日志</td>
+<td><code>logs/app.log</code></td>
+</tr>
+<tr>
+<td>内置数据库数据</td>
+<td><code>data/</code></td>
+</tr>
+<tr>
+<td>导出的成绩</td>
+<td>用户目录下的 <code>成绩汇总-*.csv</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+
+</body>
+</html>

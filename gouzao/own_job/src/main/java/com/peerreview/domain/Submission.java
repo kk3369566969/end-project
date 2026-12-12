@@ -14,6 +14,9 @@ public class Submission {
     private String content;
     private LocalDateTime submittedAt;
     private LocalDateTime updatedAt;
+    /** 学生上传的作业文档，存相对应用根目录的路径；为空表示只提交了正文。 */
+    private String attachmentPath;
+    private String attachmentName;
 
     /** 非持久化字段：列表展示用。 */
     private String studentName;
@@ -64,6 +67,26 @@ public class Submission {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public String getAttachmentPath() {
+        return attachmentPath;
+    }
+
+    public void setAttachmentPath(String attachmentPath) {
+        this.attachmentPath = attachmentPath;
+    }
+
+    public String getAttachmentName() {
+        return attachmentName;
+    }
+
+    public void setAttachmentName(String attachmentName) {
+        this.attachmentName = attachmentName;
+    }
+
+    public boolean hasAttachment() {
+        return attachmentPath != null && !attachmentPath.isBlank();
     }
 
     public String getStudentName() {

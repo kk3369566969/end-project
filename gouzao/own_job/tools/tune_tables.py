@@ -48,6 +48,27 @@ def set_widths(table, widths):
                 cell.width = Cm(widths[i])
 
 
+def keep_rows_together(table):
+    """禁止行内跨页断开：否则一个单元格会被切到下一页，只剩「章）」这样的残句。"""
+    for row in table.rows:
+        tr_pr = row._tr.get_or_add_trPr()
+        if tr_pr.find(qn("w:cantSplit")) is None:
+            tr_pr.append(OxmlElement("w:cantSplit"))
+
+
+def repeat_header(table):
+    """表头跨页重复（仅对多行表格有意义），并让它紧跟第一行数据，避免表头孤零零留在页脚。"""
+    if len(table.rows) < 2:
+        return
+    header = table.rows[0]
+    tr_pr = header._tr.get_or_add_trPr()
+    if tr_pr.find(qn("w:tblHeader")) is None:
+        tr_pr.append(OxmlElement("w:tblHeader"))
+    for cell in header.cells:
+        for para in cell.paragraphs:
+            para.paragraph_format.keep_with_next = True
+
+
 def tune(path):
     doc = Document(path)
     stat = {"wide": 0, "code": 0}
@@ -57,10 +78,13 @@ def tune(path):
         if ncol == 0:
             continue
         if ncol == 1 and nrow == 1:
-            # 代码块（HTML 的 <pre> 被导入成 1×1 表格）：撑满版心，避免长行溢出
+            # 代码块（HTML 的 <pre> 被导入成 1×1 表格）：撑满版心，避免长行溢出。
+            # 不设 cantSplit：长代码块允许跨页，否则会整块跳到下一页留下大片空白。
             set_widths(table, [CODE_MIN_CM])
             stat["code"] += 1
             continue
+        keep_rows_together(table)
+        repeat_header(table)
         need = [0] * ncol
         for row in table.rows:
             for i, cell in enumerate(row.cells[:ncol]):

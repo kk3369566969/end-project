@@ -23,6 +23,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.Executors;
@@ -54,6 +55,7 @@ public final class WebServer {
 
         server.createContext("/api/search", app::handleSearch);
         server.createContext("/api/stats", app::handleStats);
+        server.createContext("/api/examples", app::handleExamples);
         server.createContext("/api/reindex", app::handleReindex);
         server.createContext("/snapshot", app::handleSnapshot);
         server.createContext("/", app::handleStatic);
@@ -109,6 +111,26 @@ public final class WebServer {
             sb.append("}");
             send(ex, 200, "application/json; charset=utf-8", sb.toString());
         } catch (Exception e) {
+            send(ex, 500, "application/json; charset=utf-8",
+                    "{\"error\":" + Json.str(e.toString()) + "}");
+        }
+    }
+
+    /** 首页「试试」用的示例词，从当前索引取，避免写死后换语料全部零命中。 */
+    private void handleExamples(HttpExchange ex) throws IOException {
+        try {
+            List<String> words = search.examples(8);
+            StringBuilder sb = new StringBuilder("{\"words\":[");
+            for (int i = 0; i < words.size(); i++) {
+                if (i > 0) {
+                    sb.append(',');
+                }
+                sb.append(Json.str(words.get(i)));
+            }
+            sb.append("]}");
+            send(ex, 200, "application/json; charset=utf-8", sb.toString());
+        } catch (Exception e) {
+            Log.error("示例词接口异常: %s", e.toString());
             send(ex, 500, "application/json; charset=utf-8",
                     "{\"error\":" + Json.str(e.toString()) + "}");
         }

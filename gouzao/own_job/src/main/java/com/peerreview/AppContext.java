@@ -4,7 +4,9 @@ import com.peerreview.ai.ReviewSuggestionProvider;
 import com.peerreview.ai.SuggestionProviders;
 import com.peerreview.common.AppLogger;
 import com.peerreview.common.DataAccessException;
+import com.peerreview.common.FileStore;
 import com.peerreview.config.AppConfig;
+import com.peerreview.config.AppHome;
 import com.peerreview.dao.AssignmentDao;
 import com.peerreview.dao.CourseDao;
 import com.peerreview.dao.ReviewDao;
@@ -55,6 +57,7 @@ public final class AppContext implements AutoCloseable {
     private AppContext(AppConfig config, ConnectionProvider connections) {
         this.config = config;
         this.connections = connections;
+        FileStore.init(AppHome.root());
 
         UserDao userDao = new JdbcUserDao(connections);
         CourseDao courseDao = new JdbcCourseDao(connections);

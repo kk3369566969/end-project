@@ -11,9 +11,6 @@ import cn.edu.ir.se.util.Log;
 import cn.edu.ir.se.util.Util;
 import cn.edu.ir.se.web.WebServer;
 
-import java.io.FileDescriptor;
-import java.io.FileOutputStream;
-import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -40,8 +37,10 @@ import java.util.Map;
 public final class App {
 
     public static void main(String[] args) throws Exception {
-        // 统一以 UTF-8 输出，避免 Windows 控制台中文乱码（配合 chcp 65001）
-        System.setOut(new PrintStream(new FileOutputStream(FileDescriptor.out), true, StandardCharsets.UTF_8));
+        // 输出编码不写死，跟随控制台代码页（Windows 上 JDK 会取 sun.stdout.encoding）：
+        //   cmd 默认 936(GBK)  -> 输出 GBK，中文正常
+        //   chcp 65001         -> 输出 UTF-8，与终端一致
+        // 之前写死 UTF-8，而 cmd 仍按 GBK 解码，才出现「绀轰緥」这类乱码。
 
         if (args.length == 0) {
             printHelp();
@@ -324,7 +323,15 @@ public final class App {
             }
         }
         Files.deleteIfExists(Env.META);
-        deleteTree(Env.INDEX);
+        try {
+            deleteTree(Env.INDEX);
+        } catch (java.nio.file.AccessDeniedException e) {
+            // Windows 下旧实例仍持有索引文件句柄时，删除会失败；给出可操作的提示而非异常栈
+            System.err.printf("旧索引文件正被占用（%s）%n"
+                    + "通常是有另一个 InfoSeek 窗口还在运行：请先关闭它，或换个端口启动：%n"
+                    + "  run.bat demo --port=8081%n", e.getFile());
+            System.exit(2);
+        }
     }
 
     private static void deleteTree(Path dir) throws Exception {

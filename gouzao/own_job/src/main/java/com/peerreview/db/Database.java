@@ -5,6 +5,7 @@ import com.peerreview.common.DataAccessException;
 import com.peerreview.common.Passwords;
 
 import java.sql.Connection;
+import java.sql.DatabaseMetaData;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -49,6 +50,10 @@ public final class Database {
                 title VARCHAR(128) NOT NULL,
                 description VARCHAR(2000) NOT NULL,
                 deadline TIMESTAMP NULL,
+                review_start_at TIMESTAMP NULL,
+                review_deadline TIMESTAMP NULL,
+                attachment_path VARCHAR(512) NULL,
+                attachment_name VARCHAR(255) NULL,
                 anonymous BOOLEAN NOT NULL,
                 reviewers_per_submission INT NOT NULL,
                 scoring_mode VARCHAR(32) NOT NULL,
@@ -75,6 +80,8 @@ public final class Database {
                 content TEXT NOT NULL,
                 submitted_at TIMESTAMP NOT NULL,
                 updated_at TIMESTAMP NOT NULL,
+                attachment_path VARCHAR(512) NULL,
+                attachment_name VARCHAR(255) NULL,
                 UNIQUE (assignment_id, student_id)
             )
             """,
@@ -124,12 +131,52 @@ public final class Database {
                     statement.execute(ddl);
                 }
             }
+            migrateColumns(connection);
             seedUsers(connection);
             seedDemoData(connection);
             AppLogger.get().info("数据库初始化完成：" + provider.describe());
         } catch (SQLException ex) {
             throw new DataAccessException("初始化数据库失败：" + ex.getMessage(), ex);
         }
+    }
+
+    /**
+     * 轻量列迁移：{@code CREATE TABLE IF NOT EXISTS} 不会给已存在的表补列，
+     * 因此启动时按「缺哪列补哪列」升级旧库，让 data/ 与 MySQL 都不必手工执行 ALTER。
+     */
+    private static void migrateColumns(Connection connection) throws SQLException {
+        ensureColumn(connection, "assignment", "review_start_at", "TIMESTAMP NULL");
+        ensureColumn(connection, "assignment", "review_deadline", "TIMESTAMP NULL");
+        ensureColumn(connection, "assignment", "attachment_path", "VARCHAR(512) NULL");
+        ensureColumn(connection, "assignment", "attachment_name", "VARCHAR(255) NULL");
+        ensureColumn(connection, "submission", "attachment_path", "VARCHAR(512) NULL");
+        ensureColumn(connection, "submission", "attachment_name", "VARCHAR(255) NULL");
+    }
+
+    private static void ensureColumn(Connection connection, String table, String column, String definition)
+            throws SQLException {
+        if (columnExists(connection, table, column)) {
+            return;
+        }
+        try (Statement statement = connection.createStatement()) {
+            statement.execute("ALTER TABLE " + table + " ADD COLUMN " + column + " " + definition);
+        }
+        AppLogger.get().info("数据库升级：为表 " + table + " 增加列 " + column);
+    }
+
+    /** H2（DATABASE_TO_LOWER）与 MySQL 的表名大小写规则不同，两种写法都探一次。 */
+    private static boolean columnExists(Connection connection, String table, String column) throws SQLException {
+        DatabaseMetaData meta = connection.getMetaData();
+        for (String tableName : List.of(table, table.toUpperCase())) {
+            for (String columnName : List.of(column, column.toUpperCase())) {
+                try (ResultSet rs = meta.getColumns(connection.getCatalog(), null, tableName, columnName)) {
+                    if (rs.next()) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     private static void seedUsers(Connection connection) throws SQLException {

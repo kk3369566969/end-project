@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>第 2 章 模块化设计与需求规格</title>
+<style>
+  @page {
+    margin: 2.6cm 2.4cm 2.4cm 2.6cm;
+    @bottom-center { content: counter(page); }
+  }
+  @page cover {
+    @bottom-center { content: none; }
+  }
+  section[role="cover"] { page: cover; }
+
+
+  :root {
+    --fs-h1: var(--typography-fontSize-h1, 15pt);
+    --fs-h2: var(--typography-fontSize-h2, 14pt);
+    --fs-h3: var(--typography-fontSize-h3, 12pt);
+    --fs-body: var(--typography-fontSize-body, 12pt);
+    --fs-small: var(--typography-fontSize-caption, 10.5pt);
+    --fs-code: 10.5pt;
+    --fs-cover-title: 26pt;
+    --fs-cover-subtitle: 15pt;
+    --ff-heading: var(--typography-fontFamily-heading, "黑体", SimHei, sans-serif);
+    --ff-body: var(--typography-fontFamily-body, "宋体", SimSun, serif);
+    --ff-code: var(--typography-fontFamily-code, "Courier New", Consolas, monospace);
+    --lh-body: var(--typography-lineHeight-body, 1.5);
+    --color-primary: var(--color-primary, #000000);
+    --color-text: var(--color-text, #000000);
+    --color-bg: var(--color-background, #ffffff);
+    --color-muted: #555555;
+    --color-border: #999999;
+    --color-code-bg: #f5f6f8;
+    --color-th-bg: var(--color-tableHeaderBg, #f0f0f0);
+    --spacing-paragraph: 0.45em;
+    --spacing-block: 0.9em;
+    --spacing-section: 1.5em;
+    --spacing-none: 0;
+    --spacing-li: 0.2em;
+    --spacing-cellPad: 0.32em 0.5em;
+    --spacing-codePadX: 0.9em;
+    --spacing-codePadY: 0.6em;
+    --spacing-notePad: 0.4em 0.8em;
+    --spacing-listLeft: 2.2em;
+    --spacing-tocItem: 0.25em;
+    --spacing-tocLeft: 1.6em;
+    --spacing-coverTitleTop: 3.5cm;
+    --spacing-coverTitleGap: 0.6em;
+    --spacing-coverSubGap: 2.0cm;
+    --spacing-coverMeta: 0.5em;
+    --margin-page: 2.6cm;
+    --size-content-width: 16.0cm;
+  }
+
+
+  * { box-sizing: border-box; }
+  body {
+    font-family: var(--ff-body);
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    color: var(--color-text);
+    background: var(--color-bg);
+    max-width: var(--size-content-width);
+    margin-left: auto;
+    margin-right: auto;
+  }
+  h1, h2, h3 { font-family: var(--ff-heading); font-weight: bold; color: var(--color-primary); }
+  h1 { font-size: var(--fs-h1); margin-top: var(--spacing-section); margin-bottom: var(--spacing-block); }
+  h2 { font-size: var(--fs-h2); margin-top: var(--spacing-block); margin-bottom: var(--spacing-paragraph); }
+  h3 { font-size: var(--fs-h3); margin-top: var(--spacing-block); margin-bottom: var(--spacing-paragraph); }
+  p { font-size: var(--fs-body); text-indent: 2em; margin-top: var(--spacing-none); margin-bottom: var(--spacing-paragraph); text-align: justify; }
+  ul, ol { margin-top: var(--spacing-none); margin-bottom: var(--spacing-paragraph); padding-left: var(--spacing-listLeft); }
+  li { font-size: var(--fs-body); margin-bottom: var(--spacing-li); text-align: justify; }
+  strong { font-weight: bold; }
+  code { font-family: var(--ff-code); font-size: var(--fs-code); }
+
+  .cover-title { text-align: center; font-family: var(--ff-heading); font-size: var(--fs-cover-title); font-weight: bold; text-indent: 0; margin-top: var(--spacing-coverTitleTop); margin-bottom: var(--spacing-coverTitleGap); }
+  .cover-subtitle { text-align: center; font-size: var(--fs-cover-subtitle); text-indent: 0; color: var(--color-muted); margin-bottom: var(--spacing-coverSubGap); }
+  .cover-meta { text-align: center; font-size: var(--fs-body); text-indent: 0; margin-bottom: var(--spacing-coverMeta); color: var(--color-text); }
+
+  .doc-toc { margin-bottom: var(--spacing-section); }
+  .toc-title { text-align: center; font-family: var(--ff-heading); font-size: var(--fs-h2); font-weight: bold; text-indent: 0; margin-bottom: var(--spacing-block); letter-spacing: var(--spacing-tocItem); }
+  .toc-list, .toc-list ol { list-style: none; list-style-type: none; padding-left: var(--spacing-none); }
+  .toc-list li { text-indent: 0; margin-bottom: var(--spacing-tocItem); }
+  .toc-list ol li { padding-left: var(--spacing-tocLeft); }
+  .toc-list a { color: var(--color-primary); text-decoration: none; }
+
+  .abstract { margin-bottom: var(--spacing-section); }
+  .abstract-heading { font-family: var(--ff-heading); font-weight: bold; font-size: var(--fs-h2); text-indent: 0; margin-bottom: var(--spacing-paragraph); }
+  .abstract-text { text-indent: 2em; font-size: var(--fs-small); }
+  .keywords { text-indent: 0; font-size: var(--fs-small); }
+
+  .code-block { font-family: var(--ff-code); font-size: var(--fs-code); line-height: 1.35; background: var(--color-code-bg); border-left: 3px solid var(--color-border); padding-left: var(--spacing-codePadX); padding-right: var(--spacing-codePadX); margin-top: var(--spacing-none); margin-bottom: var(--spacing-none); text-indent: 0; white-space: pre-wrap; word-break: break-all; text-align: left; }
+  .code-first { padding-top: var(--spacing-codePadY); }
+  .code-last { padding-bottom: var(--spacing-codePadY); margin-bottom: var(--spacing-block); }
+  .figure-marker { text-align: center; text-indent: 0; margin-top: var(--spacing-block); margin-bottom: var(--spacing-none); font-size: var(--fs-small); }
+  .note { border-left: 3px solid var(--color-border); background: var(--color-code-bg); padding: var(--spacing-notePad); text-indent: 0; margin-bottom: var(--spacing-block); }
+
+  .three-line-table { border-collapse: collapse; width: 100%; margin-top: var(--spacing-none); margin-bottom: var(--spacing-block); }
+  .three-line-table thead tr:first-child { border-top: 1.5pt solid var(--color-text); }
+  .three-line-table thead tr:last-child { border-bottom: 0.75pt solid var(--color-text); }
+  .three-line-table tbody tr:last-child { border-bottom: 1.5pt solid var(--color-text); }
+  .three-line-table td, .three-line-table th { border-left: none; border-right: none; padding: var(--spacing-cellPad); text-align: left; vertical-align: top; font-size: var(--fs-small); }
+  .three-line-table th { font-family: var(--ff-heading); font-weight: bold; background: var(--color-th-bg); }
+
+  .references { margin-top: var(--spacing-section); }
+  .reference-list { padding-left: var(--spacing-listLeft); }
+  .reference-item { font-size: var(--fs-small); margin-bottom: var(--spacing-li); text-align: left; }
+
+</style>
+</head>
+<body>
+
+<section role="cover">
+<p class="cover-title">第 2 章 模块化设计与需求规格</p>
+<p class="cover-subtitle">课程报告 · 教材第 2 章（2.1~2.8）</p>
+<p class="cover-meta">课程名称：软件构造</p>
+<p class="cover-meta">报告性质：课程报告 · 第 2 章（教材 2.1~2.8）</p>
+<p class="cover-meta">项目名称：AI 辅助课堂同伴互评工具（Java 桌面版）</p>
+<p class="cover-meta">姓名：________　学号：________　班级：________</p>
+<p class="cover-meta">评分方式：按章单独评分</p>
+<p class="cover-meta">日期：2026 年 12 月</p>
+</section>
+
+<section role="cover">
+<nav class="doc-toc" aria-label="文档目录">
+<p class="toc-title">目　录</p>
+<ol class="toc-list">
+<li><a href="#section-1">摘要</a>
+</li>
+<li><a href="#section-2">2.1 本章知识地图</a>
+</li>
+<li><a href="#section-3">2.2 模块化：按「变化的原因」切，而不是按文件类型切</a>
+<ol>
+<li><a href="#section-4">2.2.1 模块清单与规模</a></li>
+<li><a href="#section-5">2.2.2 内聚与耦合的量化</a></li>
+<li><a href="#section-6">2.2.3 刻意不拆的三处</a></li>
+</ol></li>
+<li><a href="#section-7">2.3 数据结构与算法的选择：三个具体决定</a>
+<ol>
+<li><a href="#section-8">2.3.1 状态迁移用 <code>EnumMap</code> 而不是 <code>HashMap</code></a></li>
+<li><a href="#section-9">2.3.2 跨表展示用 <code>record</code> 读模型，而不是实体</a></li>
+<li><a href="#section-10">2.3.3 分数用 <code>BigDecimal</code> 与 <code>DECIMAL(6,2)</code>，不用 <code>double</code></a></li>
+</ol></li>
+<li><a href="#section-11">2.4 需求规格：把「功能清单」改写成「可验证的需求」</a>
+<ol>
+<li><a href="#section-12">2.4.1 功能需求（节选）</a></li>
+<li><a href="#section-13">2.4.2 非功能需求</a></li>
+<li><a href="#section-14">2.4.3 需求追踪矩阵（节选）</a></li>
+<li><a href="#section-15">2.4.4 明确「不做什么」</a></li>
+</ol></li>
+<li><a href="#section-16">2.5 测试程序与调试程序：两个概念在项目里的分工</a>
+</li>
+<li><a href="#section-17">2.6 达到的效果</a>
+</li>
+<li><a href="#section-18">2.7 深层思考</a>
+</li>
+<li><a href="#section-19">2.8 本章自评</a>
+</li>
+<li><a href="#section-20">2.9 与后续章节的衔接</a>
+</li>
+<li><a href="#section-21">参考文献</a>
+</li>
+</ol>
+</nav>
+</section>
+
+<section role="body" data-page-restart="1">
+<div class="abstract" aria-label="摘要">
+<h1 id="section-1">摘要</h1>
+<p class="abstract-text">本章对应教材第 2 章：模块化、数据结构与算法、模块化设计理论（原则 / 内聚 / 耦合）、测试程序与调试程序、软件质量与编程风格、需求说明书的撰写。 在项目中，这一章回答两个最靠前的问题：<strong>系统切成几块、每块的边界在哪</strong>，以及<strong>需求写成什么样才算想清楚了</strong>。 我按「单一变化轴、依赖单向、接口在稳定侧、可删除性」四条原则把系统切成 11 个包模块、98 个类；用循环依赖数（0）、服务平均出度（1.9）、最长方法行数（约 120）三个可计算指标替代「高内聚低耦合」的口号； 用 <code>EnumMap</code>、<code>record</code>、<code>BigDecimal</code> 三个具体选择说明「数据结构的选择就是设计决策」；用 14 条功能需求、6 类非功能需求与一张需求追踪矩阵，把「功能清单」改写成「可验证、可追踪的需求」。 本章末尾如实记录了一个反例：我最初把「保存作业」和「保存细则」拆成两个服务方法，结果制造了「保存了一半」的不一致风险——模块化不是越细越好。</p>
+<p class="keywords"><strong>关键词：</strong> 模块化；内聚与耦合；抽象数据类型；需求规格说明书；编程风格；软件质量</p>
+</div>
+<h1 id="section-2">2.1 本章知识地图</h1>
+<p>教材第 2 章的知识点比较多且偏概念，我先把它们逐条落到项目的具体位置上，避免写成「概念复述」。下表的最后一列是自我判定：<strong>理解</strong>指能复述，<strong>运用</strong>指在项目里真正用了，<strong>迁移</strong>指能推广到别的场景。</p>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>教材小节</th>
+<th>核心概念</th>
+<th>在本项目中的落点</th>
+<th>掌握程度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2.1.2 模块化</td>
+<td>模块是可独立替换、独立理解的单元</td>
+<td>11 个包模块、98 个类（表 2-2）</td>
+<td>运用</td>
+</tr>
+<tr>
+<td>2.2 数据结构与算法</td>
+<td>数据结构决定操作的表达力与成本</td>
+<td><code>EnumMap</code> 状态表、<code>record</code> 读模型、<code>BigDecimal</code> 分数、环状分配算法</td>
+<td>运用并迁移</td>
+</tr>
+<tr>
+<td>2.3.1 模块化原则</td>
+<td>信息隐藏、抽象、逐步求精</td>
+<td>DAO 接口在稳定侧、JDBC 细节藏在 <code>AbstractJdbcDao</code></td>
+<td>运用</td>
+</tr>
+<tr>
+<td>2.3.2 模块的内聚性</td>
+<td>一个模块只承担一类职责</td>
+<td><code>service</code> 按业务动词划分 7 个类，无「万能工具类」</td>
+<td>运用</td>
+</tr>
+<tr>
+<td>2.3.3 模块的耦合性</td>
+<td>依赖的数量、方向与强度</td>
+<td>依赖单向、包级循环 0、平均出度 1.9</td>
+<td>量化验证</td>
+</tr>
+<tr>
+<td>2.4 测试程序</td>
+<td>测试需求 → 测试用例 → 覆盖率</td>
+<td>57 个用例、JaCoCo 三口径（详见第 5 章）</td>
+<td>运用</td>
+</tr>
+<tr>
+<td>2.5 调试程序</td>
+<td>定位缺陷，而不是猜</td>
+<td>P1「五类数据库错误分诊」（详见第 3 章）</td>
+<td>运用</td>
+</tr>
+<tr>
+<td>2.6 案例分析与实践</td>
+<td>从需求到可运行代码的完整链路</td>
+<td>本项目的 S0~S5 阶段</td>
+<td>迁移</td>
+</tr>
+<tr>
+<td>2.7.1 软件质量</td>
+<td>功能性、可靠性、可维护性、可移植性</td>
+<td>非功能需求 6 类（表 2-6）</td>
+<td>运用</td>
+</tr>
+<tr>
+<td>2.7.3 编程风格</td>
+<td>命名、常量、注释、一致性</td>
+<td>规则常量集中、公开类型 Javadoc 覆盖 96%</td>
+<td>运用</td>
+</tr>
+<tr>
+<td>2.7.4 撰写软件需求说明书</td>
+<td>需求必须可验证、可追踪</td>
+<td>FR-01~15 与需求追踪矩阵（表 2-7）</td>
+<td>运用</td>
+</tr>
+</tbody>
+</table>
+<h1 id="section-3">2.2 模块化：按「变化的原因」切，而不是按文件类型切</h1>
+<p>教材讲模块化时强调两件事：<strong>信息隐藏</strong>与<strong>抽象</strong>。我的理解是，这两件事最终都要落到一个动作上——决定「什么放在一起、什么必须隔开」。很多同学的分包方式是 <code>entity / util / controller / view</code>，看起来整齐，但它回答的是「文件是什么类型」，而不是「什么会一起变化」。本项目的四条原则是照着「变化」写的：</p>
+<ol>
+<li><strong>单一变化轴</strong>。评分细则的校验规则会变（教学改革），界面布局会变（审美），数据库会换（部署环境）。这三件事的触发人和频率完全不同，所以必须分在不同模块。<code>domain</code>（规则）、<code>ui</code>（布局）、<code>db</code>（部署）因此各自独立。</li>
+<li><strong>依赖单向</strong>。依赖只能从「易变」指向「稳定」：界面比业务易变，业务比领域模型易变。于是依赖方向固定为 <code>ui → service → dao → db</code>，<code>domain</code> 被所有层引用但自己不引用任何层。</li>
+<li><strong>接口在稳定侧</strong>。DAO 接口放在 <code>dao</code> 包（稳定），实现放在 <code>dao.jdbc</code>（可变）；策略接口放在 <code>domain</code>，实现放它的子包。这样替换实现时，引用方一行不用改。</li>
+<li><strong>按可删除性设计</strong>。一个模块如果可以整体删除而只影响一处，说明耦合可控。AI 模块就是按这个标准设计的：删掉 <code>ai</code> 包，除打分窗口上的一个按钮外无需改任何代码。</li>
+</ol>
+<p class="figure-marker">[[FIG:img/fig-c2-modules.png::图 2-2 分层结构与依赖方向：箭头只向下，领域层横切]]</p>
+<h2 id="section-4">2.2.1 模块清单与规模</h2>
+<p>模块划分的结论不能只画一张框图，还要有可核对的数据。下表由脚本统计源码行数得到，不是估算：</p>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>模块</th>
+<th>职责</th>
+<th>对外契约</th>
+<th>类数</th>
+<th>行数</th>
+<th>依赖</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>com.peerreview</code></td>
+<td>启动流程与组合根</td>
+<td><code>Main</code>、<code>AppContext</code></td>
+<td>2</td>
+<td>297</td>
+<td>全部（唯一允许反向依赖处）</td>
+</tr>
+<tr>
+<td><code>common</code></td>
+<td>文本、日期、口令、正则、CSV、日志、异常</td>
+<td>静态工具与异常类型</td>
+<td>9</td>
+<td>400</td>
+<td>无</td>
+</tr>
+<tr>
+<td><code>config</code></td>
+<td>配置读写、默认值、应用根定位</td>
+<td><code>AppConfig</code>、<code>AppHome</code></td>
+<td>2</td>
+<td>387</td>
+<td><code>common</code></td>
+</tr>
+<tr>
+<td><code>db</code></td>
+<td>连接提供者、建表与种子数据</td>
+<td><code>ConnectionProvider</code>、<code>Database</code></td>
+<td>3</td>
+<td>398</td>
+<td><code>config</code></td>
+</tr>
+<tr>
+<td><code>domain</code></td>
+<td>实体、枚举、读模型、细则校验</td>
+<td>POJO / record</td>
+<td>24</td>
+<td>1 338</td>
+<td><code>common</code></td>
+</tr>
+<tr>
+<td><code>domain.scoring</code></td>
+<td>计分策略族</td>
+<td><code>ScoreCalculator</code></td>
+<td>5</td>
+<td>210</td>
+<td><code>domain</code></td>
+</tr>
+<tr>
+<td><code>domain.allocation</code></td>
+<td>分配策略族</td>
+<td><code>ReviewAllocator</code></td>
+<td>2</td>
+<td>118</td>
+<td><code>domain</code></td>
+</tr>
+<tr>
+<td><code>dao</code> / <code>dao.jdbc</code></td>
+<td>数据访问契约与实现</td>
+<td>6 个 <code>*Dao</code>、<code>AbstractJdbcDao</code></td>
+<td>13</td>
+<td>1 080</td>
+<td><code>domain</code>、<code>db</code></td>
+</tr>
+<tr>
+<td><code>service</code></td>
+<td>业务规则、校验、状态流转、统计</td>
+<td>7 个服务类</td>
+<td>10</td>
+<td>1 079</td>
+<td><code>dao</code>、<code>domain</code></td>
+</tr>
+<tr>
+<td><code>service.query</code></td>
+<td>表驱动过滤器</td>
+<td><code>SubmissionFilter</code>、<code>TaskFilter</code></td>
+<td>2</td>
+<td>172</td>
+<td><code>domain</code></td>
+</tr>
+<tr>
+<td><code>ai</code></td>
+<td>AI 参考意见（接口、实现、解析）</td>
+<td><code>ReviewSuggestionProvider</code></td>
+<td>9</td>
+<td>631</td>
+<td><code>common</code>、<code>domain</code></td>
+</tr>
+<tr>
+<td><code>ui</code></td>
+<td>窗口、页面、弹窗、主题与构件</td>
+<td><code>LoginFrame</code>、<code>MainFrame</code></td>
+<td>26</td>
+<td>5 561</td>
+<td><code>service</code>、<code>ai</code>、<code>domain</code></td>
+</tr>
+<tr>
+<td><strong>合计</strong></td>
+<td></td>
+<td></td>
+<td><strong>98</strong></td>
+<td><strong>10 941</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>这张表暴露了一个容易被误解的事实：<code>ui</code> 占了 48.7% 的代码量。如果只按行数判断，会得出「这个项目主要是界面」的结论。但看最后一列：<strong>它的依赖数量最少</strong>，只依赖服务接口和少量读模型。也就是说，48.7% 的代码是「可替换的外壳」，而不是「不可动的核心」。<strong>模块的重要性不该用行数衡量，而该用「别人依赖它多少」衡量。</strong></p>
+<h2 id="section-5">2.2.2 内聚与耦合的量化</h2>
+<p>教材给了内聚（功能内聚、逻辑内聚、偶然内聚……）与耦合（数据耦合、控制耦合、公共耦合、内容耦合）的分类，但这些概念如果不落到指标上，评审时只能靠感觉。我用了四个可计算的指标自查：</p>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>指标</th>
+<th>含义</th>
+<th>本项目取值</th>
+<th>判断</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>包级循环依赖</td>
+<td>依赖图里成环的数量</td>
+<td>0</td>
+<td>可分层编译，不存在「互相等待」</td>
+</tr>
+<tr>
+<td>服务的平均出度</td>
+<td>一个服务平均依赖几个 DAO</td>
+<td>1.9（7 个服务依赖 13 个 DAO）</td>
+<td>低，职责边界清楚</td>
+</tr>
+<tr>
+<td>页面类平均方法数</td>
+<td>单页面内的方法总数</td>
+<td>约 12（其中 8 个是构件装配私有方法）</td>
+<td>中，成本主要在布局</td>
+</tr>
+<tr>
+<td>最长方法行数</td>
+<td>单个方法最大长度</td>
+<td>约 120（<code>ReviewDialog</code> 的布局方法）</td>
+<td>偏高，已拆成有名字的私有方法</td>
+</tr>
+</tbody>
+</table>
+<p>第四项我没有硬压到教材常说的「不超过一屏」。Swing 的布局代码是顺序性装配，硬拆成多个类只会把一次阅读变成三次跳转。我的处理是<strong>拆成有名字的私有方法</strong>：<code>buildScorePanel()</code>、<code>buildCommentPanel()</code>、<code>buildActions()</code>，每个名字都说明这块界面在做什么。这是「可读性优先于指标」的一次主动取舍，也是我对教材指标的一个修正：<strong>指标是用于发现问题的，不是用于达标的。</strong></p>
+<p>依赖约束也不是靠自觉。README 里写的不是「ui 层不应访问数据库」，而是「<code>ui</code> 包内 grep 不到 <code>java.sql</code>」——前者是愿望，后者是检查项：</p>
+<pre class="code-block">grep -rn "java.sql" src/main/java/com/peerreview/ui      # 期望无输出
+grep -rn "com.peerreview.dao" src/main/java/com/peerreview/ai   # 期望无输出
+grep -rn "new Color(" src/main/java/com/peerreview/ui | grep -v Theme  # 期望无输出</pre>
+<p><strong>能被一条命令验证的架构约束，才会在三个月后依然成立。</strong></p>
+<h2 id="section-6">2.2.3 刻意不拆的三处</h2>
+<p>教材强调「模块越小越好」，但项目里我保留了三处「不拆」，理由比拆更值得记录：</p>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>不拆的对象</th>
+<th>若拆开会发生什么</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Assignment</code> 与 <code>RubricItem</code>（不拆成两个服务）</td>
+<td>细则没有独立生命周期，拆开后界面必须保证「先存作业再存细则」，第二步失败就留下没有细则的作业</td>
+<td>合并为 <code>save(assignment, rubric)</code> 一个方法、一个事务</td>
+</tr>
+<tr>
+<td><code>Review</code> 与 <code>ReviewScore</code>（不拆成两个 DAO）</td>
+<td>两者永远同时读写，拆开就要在服务层手工管事务边界</td>
+<td>一个 <code>ReviewDao</code> 负责两张表</td>
+</tr>
+<tr>
+<td><code>Theme</code> 与 <code>Ui</code>（不合并也不细分）</td>
+<td>合并会让颜色常量与构件逻辑混在一起；细分则两个类都只剩几行</td>
+<td>保持两个小类，职责不同</td>
+</tr>
+</tbody>
+</table>
+<h1 id="section-7">2.3 数据结构与算法的选择：三个具体决定</h1>
+<p>教材 2.2 节讲「数据结构与算法的关系」，落到工程上其实是一句话：<strong>选错数据结构，业务规则就无处安放。</strong> 本章只挑三个真实决定展开，因为它们各自换来了一类能力。</p>
+<h2 id="section-8">2.3.1 状态迁移用 <code>EnumMap</code> 而不是 <code>HashMap</code></h2>
+<p>作业状态只有 4 个（草稿 / 开放提交 / 互评中 / 已结束），合法迁移 5 条。用 <code>HashMap&lt;String, Set&lt;String&gt;&gt;</code> 也能存，但会丢掉两样东西：<strong>键的封闭性</strong>与<strong>遍历顺序</strong>。</p>
+<pre class="code-block">private static final Map&lt;AssignmentStatus, Set&lt;AssignmentStatus&gt;&gt; TRANSITIONS =
+        new EnumMap&lt;&gt;(AssignmentStatus.class);
+
+static {
+    TRANSITIONS.put(DRAFT,     Set.of(PUBLISHED));
+    TRANSITIONS.put(PUBLISHED, Set.of(DRAFT, CLOSED));
+    TRANSITIONS.put(ALLOCATED, Set.of(CLOSED));
+    TRANSITIONS.put(CLOSED,    Set.of());          // 终态：空集，而不是 null
+}</pre>
+<p><code>EnumMap</code> 内部是数组，键只能是枚举常量，编译器与运行期都堵死了「拼错状态名」这条路；<code>Set.of()</code> 表示终态用空集而不是 <code>null</code>，调用方不用判空。对照组是重构前的 if-else 链——4 个分支、3 处需要同步修改的地方（见第 6 章图 6-1）。同一个业务规则，两种数据结构的差别不是性能，而是<strong>「改一处会不会漏一处」</strong>。</p>
+<h2 id="section-9">2.3.2 跨表展示用 <code>record</code> 读模型，而不是实体</h2>
+<p>列表页需要「学生姓名 + 课程名 + 作业名 + 状态 + 平均分」，这些字段来自 4 张表。最初的写法是页面拿到 <code>Submission</code> 实体，再逐个 <code>dao.findById(...)</code> 补字段——这就是典型的 N+1：20 行数据要发 80 次查询。</p>
+<p>改成一次联表查询产出 <code>record</code>：</p>
+<pre class="code-block">public record SubmissionRow(
+        long submissionId, String studentName, String courseName, String assignmentTitle,
+        String status, Double averageScore, int reviewCount, LocalDateTime submittedAt) {
+}</pre>
+<p>为什么是 <code>record</code> 而不是普通 POJO？三个理由：① 它只读，字段全 <code>final</code>，不存在「页面改了但没存库」的中间态；② 字段即列，<code>SimpleTableModel</code> 可以直接用方法引用取值；③ 没有 getter/setter 噪音，一个 8 字段的类只有 1 行。代价是它不能继承、不能加可变状态——而这恰好是读模型不需要的。</p>
+<pre class="code-block">SimpleTableModel.of(rows,
+        Column.of("学生", 120, SubmissionRow::studentName),
+        Column.of("作业", 220, SubmissionRow::assignmentTitle),
+        Column.of("平均分", 90, r -&gt; r.averageScore() == null
+                ? "待互评" : String.format("%.2f", r.averageScore())));</pre>
+<p>页面代码从「取数据 + 拼字段 + 格式化」变成「声明显示什么」。这里还有一个业务细节：平均分为 <code>null</code> 时显示「待互评」而不是 0.00。<strong>0 分和「还没人评」是两件完全不同的事</strong>，用 <code>Double</code> 而不是 <code>double</code> 就是为了让这个区别在类型上存在。</p>
+<h2 id="section-10">2.3.3 分数用 <code>BigDecimal</code> 与 <code>DECIMAL(6,2)</code>，不用 <code>double</code></h2>
+<p>成绩要参与「平均分排序」「并列判断」「四舍五入到两位」。<code>double</code> 在这里有两个坑：<code>0.1 + 0.2 != 0.3</code> 会让本该并列的两个分数排出先后；<code>Math.round(x * 100) / 100.0</code> 与 <code>BigDecimal.HALF_UP</code> 在 0.005 这类边界上结果不同，导致「界面显示 82.5、库里存 82.49」这种对不上的情况。</p>
+<p>统一做法是：数据库列用 <code>DECIMAL(6,2)</code>，Java 侧统一走 <code>BigDecimal.valueOf(v).setScale(2, RoundingMode.HALF_UP)</code>。重构前 <code>ReviewService</code> 里用 <code>Math.round</code>，重构后收敛到策略类的一个私有方法——<strong>同一个业务含义只能有一种舍入实现</strong>，这也是第 6 章 R1 的一部分。</p>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>决定</th>
+<th>备选</th>
+<th>选它的理由</th>
+<th>代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>EnumMap</code> 存迁移</td>
+<td><code>HashMap&lt;String, ...&gt;</code> / if-else</td>
+<td>键封闭、可遍历、新增只加一行</td>
+<td>状态必须是枚举，动态状态做不到</td>
+</tr>
+<tr>
+<td><code>record</code> 做读模型</td>
+<td>实体 + setter / <code>Map&lt;String,Object&gt;</code></td>
+<td>只读、字段即列、无样板</td>
+<td>不能复用实体行为，字段随查询变</td>
+</tr>
+<tr>
+<td><code>BigDecimal</code> 算分</td>
+<td><code>double</code></td>
+<td>舍入可预期，和 <code>DECIMAL</code> 对齐</td>
+<td>写法啰嗦，需要统一封装</td>
+</tr>
+</tbody>
+</table>
+<h1 id="section-11">2.4 需求规格：把「功能清单」改写成「可验证的需求」</h1>
+<p>教材 2.7.4 节讲需求说明书的撰写，我的体会是：<strong>功能清单回答「系统有什么」，需求回答「谁在什么约束下要达成什么」。</strong> 比如「课程管理」是功能，「教师只能看到自己创建的课程」才是需求——后者直接决定了 DAO 方法必须带 <code>teacherId</code> 参数，而不只是 <code>findAll()</code>。</p>
+<h2 id="section-12">2.4.1 功能需求（节选）</h2>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>编号</th>
+<th>需求</th>
+<th>关键约束（可验证的部分）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-01</td>
+<td>课程管理</td>
+<td>课程编码、名称、学期；教师只能看到自己的课程</td>
+</tr>
+<tr>
+<td>FR-02</td>
+<td>作业管理</td>
+<td>名称、描述、提交截止、<strong>互评开启/截止时间</strong>、匿名开关、每份评审人数（1~10）、计分方式、<strong>作业文档</strong></td>
+</tr>
+<tr>
+<td>FR-03</td>
+<td>评分细则配置</td>
+<td>维度可动态增删；权重合计必须 100%；<code>min &lt; max</code>；名称唯一；最多 12 条</td>
+</tr>
+<tr>
+<td>FR-04</td>
+<td>作业提交</td>
+<td>正文 20~20 000 字；可附带作业文档（≤10 MB、类型白名单）；过期或已进入互评阶段不可提交；一人一份，重复提交视为更新</td>
+</tr>
+<tr>
+<td>FR-05</td>
+<td>互评分配</td>
+<td>每份提交分配 N 名评审人；不出现自评；同一份作业不重复分给同一人；提交不足 2 份拒绝</td>
+</tr>
+<tr>
+<td>FR-07</td>
+<td>打分与评语</td>
+<td>逐维度分必须落在区间内且全部填写；评语 10~2 000 字；总分由计分策略算，不由界面拼</td>
+</tr>
+<tr>
+<td>FR-09</td>
+<td>统计</td>
+<td>每份提交的评审份数、平均分、最高分、最低分；作业级汇总；先按评审份数、同份数按平均分降序</td>
+</tr>
+</tbody>
+</table>
+<p>注意每一条的「关键约束」列都能变成断言：<code>权重合计 100</code> 对应 <code>RubricValidatorTest</code> 的一条用例，<code>20~20 000 字</code> 对应 <code>SubmissionService</code> 的两个边界。<strong>写不出约束的需求，通常也写不出测试。</strong></p>
+<h2 id="section-13">2.4.2 非功能需求</h2>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>类别</th>
+<th>要求</th>
+<th>落地方式（不是口号）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>健壮性</td>
+<td>非法输入不得导致崩溃或脏数据</td>
+<td>服务层统一校验抛 <code>ValidationException</code>；全局未捕获异常兜底</td>
+</tr>
+<tr>
+<td>可用性</td>
+<td>错误提示面向用户，不出现堆栈</td>
+<td><code>message</code> 是中文提示；<code>Dialogs.error(parent, t)</code> 先记日志再提示</td>
+</tr>
+<tr>
+<td>可维护性</td>
+<td>修改规则不扩散到界面</td>
+<td>校验与计分集中在 <code>domain</code>/<code>service</code>，界面只调用</td>
+</tr>
+<tr>
+<td>可移植性</td>
+<td>无 MySQL 环境也能运行</td>
+<td>内置 H2（<code>MODE=MySQL</code>），同一套 DDL 与 DAO</td>
+</tr>
+<tr>
+<td>性能</td>
+<td>百级数据下列表无卡顿</td>
+<td>联表生成读模型，避免 N+1；表格模型按需刷新</td>
+</tr>
+<tr>
+<td>安全</td>
+<td>口令不得明文存储</td>
+<td>SHA-256 加盐摘要；日志不记录正文与评语</td>
+</tr>
+</tbody>
+</table>
+<p>「软件质量」在教材里是六个特性的一张表，落到项目上就是这张「要求 → 落地方式」的对照。我认为<strong>非功能需求最大的风险不是做不到，而是写完没人负责</strong>：如果没有「落地方式」这一列，它只是一段漂亮的形容词。</p>
+<h2 id="section-14">2.4.3 需求追踪矩阵（节选）</h2>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>需求</th>
+<th>实现位置</th>
+<th>验证方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FR-03 细则配置</td>
+<td><code>RubricValidator</code> + <code>AssignmentEditorDialog</code></td>
+<td><code>RubricValidatorTest</code> 4 例</td>
+</tr>
+<tr>
+<td>FR-05 互评分配</td>
+<td><code>AllocationService</code> + <code>RandomRingAllocator</code></td>
+<td><code>RandomRingAllocatorTest</code> 5 例 + 集成测试</td>
+</tr>
+<tr>
+<td>FR-06 盲评</td>
+<td><code>TaskRow.authorLabel()</code></td>
+<td>界面截图 <code>06-student-review.png</code></td>
+</tr>
+<tr>
+<td>FR-07 打分与评语</td>
+<td><code>ReviewService</code> + <code>ScoreCalculator</code></td>
+<td><code>ScoreCalculatorTest</code> 5 例 + 集成测试</td>
+</tr>
+<tr>
+<td>FR-10 导出</td>
+<td><code>CsvWriter</code> + <code>StatisticsService</code></td>
+<td>集成测试校验表头与行数</td>
+</tr>
+<tr>
+<td>FR-15 时段与附件</td>
+<td><code>FileStore</code> + <code>ReviewService</code> 时段校验</td>
+<td><code>AttachmentAndReviewWindowTest</code> 7 例</td>
+</tr>
+</tbody>
+</table>
+<p>矩阵里凡是没有自动化测试的需求，我都补了界面截图或手工验收记录。<strong>「无法自动验证的功能」至少要留下可复核的证据</strong>，否则它在答辩时就是一句空话。</p>
+<h2 id="section-15">2.4.4 明确「不做什么」</h2>
+<p>教材没强调这一点，但它是我这学期最有用的一条工程习惯：</p>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>不做的功能</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>选课关系表与学生课程隔离</td>
+<td>任务书未要求；一旦引入，注册流程、课程可见性、作业可见性全要改，属于另一个需求边界。已在 README 标注为已知限制</td>
+</tr>
+<tr>
+<td>Web 端 / 多端同步</td>
+<td>任务是「Java 桌面版 + JDBC」，引 Web 会转移考核重点</td>
+</tr>
+<tr>
+<td>富文本编辑器</td>
+<td>作业正文是纯文本，20 000 字上限足够；富文本会引入 HTML 清洗这一整类安全问题</td>
+</tr>
+</tbody>
+</table>
+<p>把「不做」写下来，反过来约束了设计：既然不做选课隔离，<code>CourseService.listVisible</code> 的语义就必须在 README 里写清楚，否则使用者会误以为学生看到的是「自己选的课」。</p>
+<h1 id="section-16">2.5 测试程序与调试程序：两个概念在项目里的分工</h1>
+<p>教材 2.4、2.5 两节把「测试」与「调试」分开讲，这个区分在第 2 章很容易被当成名词解释，但在项目里它们是两套完全不同的动作：</p>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>维度</th>
+<th>测试程序（2.4）</th>
+<th>调试程序（2.5）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目的</td>
+<td>证明「有错」或「没错」，产出可信度</td>
+<td>找到「错在哪」，产出原因</td>
+</tr>
+<tr>
+<td>输入</td>
+<td>预先设计的用例、期望值</td>
+<td>一个已观察到的异常现象</td>
+</tr>
+<tr>
+<td>结束条件</td>
+<td>用例跑完，结果可判定</td>
+<td>根因被证实，且能用一次实验复现</td>
+</tr>
+<tr>
+<td>本项目的落点</td>
+<td>57 个用例、覆盖率三口径（第 5 章）</td>
+<td>P1~P10 的「现象→定位→根因→修复」（第 3、6 章）</td>
+</tr>
+<tr>
+<td>常见错误</td>
+<td>只测「正常路径」，不测边界</td>
+<td>凭直觉改代码，改到不报错为止</td>
+</tr>
+</tbody>
+</table>
+<p>举一个调试的真实例子。启动时报「无法连接数据库」，如果停在「连接失败，请检查配置」这句提示上，就等于没调试。实际做法是先手工 <code>mysql -uroot -p</code> 验证口令，再看到 <code>Unknown database 'peer_review'</code>，才把问题拆成两件独立的事：口令错、库不存在。进一步把「连不上」拆成五类——认证失败（1045）、库不存在（1049）、无权限（1044/1142）、连不通（08S01/08001）、需要 <code>allowPublicKeyRetrieval</code>——每类给不同的中文提示。</p>
+<p><strong>「连不上数据库」是一个症状，不是原因。</strong> 这句话就是教材 2.5 节讲的「缺陷的相关术语」在工程里的样子：症状（failure）、缺陷（bug）、根因（root cause）三者不是一个东西。</p>
+<h1 id="section-17">2.6 达到的效果</h1>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>效果</th>
+<th>证据</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模块边界清晰、可分层编译</td>
+<td>包级依赖图</td>
+<td>循环依赖 0 个</td>
+</tr>
+<tr>
+<td>服务职责单一</td>
+<td>7 个服务依赖 13 个 DAO</td>
+<td>平均出度 1.9</td>
+</tr>
+<tr>
+<td>界面与 SQL 彻底隔离</td>
+<td><code>grep java.sql</code> 在 <code>ui</code> 包无输出</td>
+<td>0 处</td>
+</tr>
+<tr>
+<td>规则可配置、可校验</td>
+<td><code>RubricValidatorTest</code></td>
+<td>4 例全绿，权重 99/100/101 均覆盖</td>
+</tr>
+<tr>
+<td>需求可追踪</td>
+<td>需求追踪矩阵</td>
+<td>14 条功能需求全部有实现位置</td>
+</tr>
+<tr>
+<td>代码规模可控</td>
+<td>脚本统计</td>
+<td>99 文件 / 11 726 行，测试 57 例 / 1 307 行</td>
+</tr>
+<tr>
+<td>编程风格一致</td>
+<td>常量集中 + Javadoc</td>
+<td>公开类型注释覆盖 96%，公开方法 25%</td>
+</tr>
+</tbody>
+</table>
+<p>最后一行需要解释：公开方法注释只有 25%，不是「懒得写」，而是我刻意只给<strong>契约性方法</strong>写完整 Javadoc（参数含义、异常、前置条件），getter 与显而易见的实现方法不写。教材强调注释要「说明为什么」，而不是把方法名翻译一遍。</p>
+<h1 id="section-18">2.7 深层思考</h1>
+<p>第一个体会是：<strong>模块化最反直觉的一点是「拆得越细不等于越好」。</strong> 我最初把「保存作业」和「保存细则」拆成两个服务方法，觉得职责更单一了；结果界面必须自己保证调用顺序，第二步失败就留下一个没有细则的作业。这种「模块化」反而制造了新的不一致风险。后来合并成 <code>save(assignment, rubric)</code>，一个方法一个事务，问题消失。教材说「模块化降低复杂度」，我现在会补一句：<strong>它降低的是「理解单块」的复杂度，可能提高「协调多块」的复杂度；当协调成本超过理解收益时，就该合并。</strong></p>
+<p>第二个体会是：<strong>依赖方向比依赖数量更重要。</strong> <code>ui</code> 依赖 7 个服务、20 多个读模型，数量很多；但方向是单向的，所以改界面不会波及业务。反过来，只要 <code>service</code> import 了一次 <code>ui</code> 的对话框类，整个分层立刻失效——业务逻辑再也没法脱离 Swing 测试。这也解释了为什么「分层」不能只画在图上：<strong>一次反向 import 就足以让图变成谎言。</strong></p>
+<p>第三个体会关于数据结构。以前我把「数据结构」理解成链表、栈、队列这些课本结构，觉得业务系统里用不上。做这个项目才明白，<code>EnumMap</code> 存状态迁移、<code>record</code> 做读模型、<code>BigDecimal</code> 存分数，都是数据结构选择，而且每一个都直接决定了某条业务规则能不能被表达、能不能被测到。<strong>数据结构不只是「存数据的方式」，它是「让某类规则成立的前提」。</strong></p>
+<p>第四个体会是需求与测试的耦合。写追踪矩阵时我发现 FR-06「盲评」没有自动化测试，因为它是界面行为。这暴露了一个设计问题：如果把「是否显示作者」放在页面的 <code>if</code> 里，它就永远测不到。后来我把判断收进 <code>TaskRow.authorLabel()</code>，读模型本身只带「匿名同学」，测试与界面用同一份逻辑。<strong>一条需求如果无法映射到「某个类的某个方法」和「某个测试用例」，那它多半是没想清楚的。</strong></p>
+<h1 id="section-19">2.8 本章自评</h1>
+<table class="three-line-table">
+<thead>
+<tr>
+<th>评分点</th>
+<th>自评</th>
+<th>依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>是否讲清模块化原则并落地</td>
+<td>好</td>
+<td>四条原则 + 11 模块清单 + 三个量化指标</td>
+</tr>
+<tr>
+<td>内聚与耦合是否有证据</td>
+<td>好</td>
+<td>循环依赖 0、出度 1.9、最长方法 120 行并有取舍说明</td>
+</tr>
+<tr>
+<td>数据结构选择是否有论证</td>
+<td>较好</td>
+<td>三个决定各给「备选 / 理由 / 代价」</td>
+</tr>
+<tr>
+<td>需求是否可验证</td>
+<td>好</td>
+<td>FR 约束列 + 追踪矩阵 + 非功能「落地方式」列</td>
+</tr>
+<tr>
+<td>测试与调试概念是否区分</td>
+<td>中</td>
+<td>有对照表与 P1 实例，但完整调试过程分散在第 3、6 章</td>
+</tr>
+<tr>
+<td>不足</td>
+<td>—</td>
+<td>未做选课隔离，<code>listVisible</code> 的语义只能靠文档约束；界面层无自动化测试</td>
+</tr>
+</tbody>
+</table>
+<h1 id="section-20">2.9 与后续章节的衔接</h1>
+<p>本章定下了「哪些模块、什么边界、需求长什么样」。第 3 章转入面向对象构造：这些模块内部用什么类、怎么封装、遵循哪些设计原则；第 4 章处理数据与健壮性（IO、正则、防御性编程、表驱动）；第 5、6 章分别讲测试与重构；第 7、8 章分别展开 GUI 与数据库两条技术线；第 9 章回到复用与设计模式，把本章的「接口在稳定侧」上升到模式层面。</p>
+<div class="references" aria-label="参考文献">
+<h1 id="section-21">参考文献</h1>
+<ol class="reference-list">
+<li class="reference-item">本课程教材. 第 2 章 模块化与软件构造基础（2.1~2.8）.</li>
+<li class="reference-item">Parnas D L. On the Criteria To Be Used in Decomposing Systems into Modules[J]. Communications of the ACM, 1972, 15(12): 1053-1058.</li>
+<li class="reference-item">Fowler M. 重构: 改善既有代码的设计[M]. 2 版. 北京: 人民邮电出版社, 2019.</li>
+<li class="reference-item">Oracle. Java Platform, Standard Edition 17 API Specification[EB/OL]. https://docs.oracle.com/en/java/javase/17/docs/api/, 2021.</li>
+</ol>
+</div>
+</section>
+
+</body>
+</html>

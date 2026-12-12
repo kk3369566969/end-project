@@ -24,20 +24,36 @@
 
 ```bash
 # Windows
-run.bat
+run.bat                # 默认：日常内容 112 篇（新闻 + 生活科普），直接可搜
+run.bat demo           # 内置示例站点 18 页，现场抓取 → 建索引 → 检索（离线可用）
+run.bat real           # 技术博客 80 页（ruanyifeng.com）
 
 # macOS / Linux / Git Bash
 ./run.sh
+./run.sh demo
+./run.sh real
 ```
 
-等价于：
+不带参数时等价于：
 
 ```bash
-java -jar target/infoseek.jar demo
+java -Ddata.dir=data-life -jar target/infoseek.jar serve --port=8080
 ```
 
-它会依次完成：发布示例站点（`data/seed`，18 个中文页面，带导航/侧栏/广告/评论等真实噪声）
-→ 抓取 → 建索引 → 在 <http://127.0.0.1:8080> 启动搜索界面。
+默认直接启动已建好的日常语料索引（`data-life/`，112 篇），打开就能搜新闻、科普这类内容；
+索引缺失时会先抓取再建索引。`demo` 与 `real` 同理，都可用第二个参数指定端口，如 `run.bat demo 8081`。
+
+其中 `demo` 走完整链路：发布示例站点（`data/seed`，18 个中文技术页面，带导航/侧栏/广告/评论等真实噪声）
+→ 抓取 → 建索引 → 在 <http://127.0.0.1:8080> 启动搜索界面，适合演示"从零抓取"的过程。
+
+三套语料的分工：`data-life/` 是默认语料（115 页新闻与生活科普，索引 112 篇），
+`data/` 用于控制变量（18 页技术笔记），`data-real/` 用于真实网络验证（80 页技术博客）。
+默认入口选日常内容，是因为"能不能搜自己想搜的东西"比"能不能搜实验术语"更能体现系统可用性；
+跨主题的对照见实验报告 9.6 节。
+
+首页「试试」里的示例词不是写死的，而是由 `/api/examples` 从当前索引取：
+只保留出现 3 篇以上、文档频率不超过全库五分之一的词，并剔除站点名与新闻套话，
+所以换语料后示例词会随之变化，不会出现"点进去全零命中"。
 
 > 重新打包（修改源码后）：`mvn -q package -DskipTests`
 
@@ -168,7 +184,7 @@ java -jar target/infoseek.jar serve --port=8080
 ```
 new_bigwork2/
 ├── pom.xml                  Maven 配置（Lucene 9.11 + jsoup + smartcn，shade 打可执行 jar）
-├── run.bat / run.sh         一键演示脚本
+├── run.bat / run.sh         启动脚本（demo / life / real）
 ├── docs/heritrix.md         Heritrix 原理与配置说明
 ├── tools/make_seed.py       生成示例站点语料
 ├── src/main/java/cn/edu/ir/se/
@@ -192,8 +208,8 @@ new_bigwork2/
 
 | 现象 | 原因 / 处理 |
 |---|---|
-| 控制台中文乱码 | Windows 控制台需 `chcp 65001`（`run.bat` 已内置） |
-| 8080 端口被占用 | `java -jar target/infoseek.jar serve --port=8081` |
+| 控制台中文乱码 | 已修复：Java 输出跟随控制台代码页（中文 Windows 即 GBK）。若手动切到 `chcp 65001`，`run.bat` 会自动补 `-Dfile.encoding=UTF-8` |
+| 8080 端口被占用 | `run.bat demo 8081`；或先关掉旧窗口（旧实例会锁住索引文件，`demo` 启动时会提示） |
 | 界面能开但检索无结果 | 索引为空，先执行 `demo` 或 `crawl` + `index` |
 | 某个中文词搜不到 | 分词器切分不一致，换「子串/通配」模式或看是否触发自动降级 |
 | 想换语料目录 | `java -Ddata.dir=my_data -jar target/infoseek.jar ...` |
